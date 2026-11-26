@@ -178,7 +178,7 @@ def run_once(url, prompt, n_predict, iface, timeout=900):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--label", required=True)
+    ap.add_argument("--label")
     ap.add_argument("--url", default="http://localhost:8080")
     ap.add_argument("--prompt-file", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt.txt"))
     ap.add_argument("--n-predict", type=int, default=300)
@@ -193,6 +193,8 @@ def main():
         ok, n, msg = verify_chain(a.verify)
         print(json.dumps({"ok": ok, "registros": n, "detalle": msg}))
         raise SystemExit(0 if ok else 1)
+    if not a.label:
+        ap.error("--label es obligatorio para medir")
 
     with open(a.prompt_file, encoding="utf-8") as f:
         prompt = f.read()
