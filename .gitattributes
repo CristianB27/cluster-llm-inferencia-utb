@@ -1,0 +1,9 @@
+# Los logs con hash encadenado y los scripts que corren en Linux deben conservar LF
+*.jsonl -text
+*.log -text
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+prompt.txt text eol=lf
