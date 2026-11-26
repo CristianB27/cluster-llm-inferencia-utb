@@ -1,0 +1,11 @@
+time="2026-11-25T19:01:43-05:00" level=warning msg="Found orphan containers (oom-worker-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container oom-master Creating 
+ Container oom-master Created 
+limite_cgroup: 3221225472
+
+libgomp: Invalid value for environment variable OMP_WAIT_POLICY=: X
+
+
+Loading model... |-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\bash: line 1:     8 Killed                  llama-cli -m /models/qwen2.5-3b-instruct-q8_0.gguf --n-gpu-layers 99 --load-mode none -c 4096 -p 'Hola' -n 16 -st 2>&1
+
+exit_code_cliente=137

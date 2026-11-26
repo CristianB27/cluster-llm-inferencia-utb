@@ -1,0 +1,11 @@
+## master
+qdisc netem 8005: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+
+## worker-1
+qdisc netem 8006: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+
+## worker-2
+qdisc netem 8007: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+
+## worker-3
+qdisc netem 8008: root refcnt 13 limit 1000 delay 499us rate 1Gbit

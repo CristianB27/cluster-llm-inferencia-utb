@@ -1,0 +1,5 @@
+{"hilos": 1, "bw_lectura_GBs": 30.64, "bw_ms_mediana": 35.05, "pico_fp32_GFLOPs": 123.9, "sink": 9.61171e+08}
+{"hilos": 2, "bw_lectura_GBs": 39.27, "bw_ms_mediana": 27.34, "pico_fp32_GFLOPs": 249.7, "sink": 9.60779e+08}
+{"hilos": 4, "bw_lectura_GBs": 39.44, "bw_ms_mediana": 27.23, "pico_fp32_GFLOPs": 312.7, "sink": 9.6087e+08}
+{"hilos": 6, "bw_lectura_GBs": 37.50, "bw_ms_mediana": 28.63, "pico_fp32_GFLOPs": 443.7, "sink": 9.6099e+08}
+{"hilos": 12, "bw_lectura_GBs": 33.55, "bw_ms_mediana": 32.00, "pico_fp32_GFLOPs": 790.3, "sink": 9.6108e+08}

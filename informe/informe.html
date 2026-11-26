@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen parcial integrador: Clúster distribuido de inferencia LLM</title>
+<style>
+  @page { size: A4; margin: 1.8cm 2.0cm 1.8cm 2.0cm; }
+  @page :first { margin-top: 3cm; }
+  html { font-family: "Latin Modern Roman", "CMU Serif", "Cambria", "Georgia", serif; font-size: 10.1pt; line-height: 1.3; color: #111; }
+  body { margin: 0; }
+  h1, h2, h3 { font-weight: bold; margin: 1.1em 0 0.45em; page-break-after: avoid; }
+  h2 { font-size: 13.5pt; }
+  h3 { font-size: 11.2pt; }
+  p { margin: 0.45em 0; text-align: justify; hyphens: auto; }
+  .portada { text-align: center; page-break-after: always; padding-top: 1.2cm; }
+  .portada .u { font-size: 15pt; font-weight: bold; letter-spacing: 0.04em; }
+  .portada .m { font-size: 17pt; font-weight: bold; margin-top: 1.6cm; }
+  .portada .nrc { font-size: 12pt; margin-top: 0.2cm; }
+  .portada .t1 { font-size: 15pt; margin-top: 1.4cm; }
+  .portada .t2 { font-size: 21pt; font-weight: bold; margin-top: 0.5cm; }
+  .portada .sub { font-size: 11pt; margin-top: 0.4cm; }
+  .portada .aut { font-size: 12pt; margin-top: 1.6cm; }
+  .portada .rev { margin-top: 1.4cm; font-size: 11pt; }
+  .portada .fecha { margin-top: 1.4cm; font-size: 12pt; }
+  table { border-collapse: collapse; margin: 0.7em auto 0.2em; font-size: 9pt; page-break-inside: avoid; }
+  th, td { padding: 2.5px 7px; text-align: left; vertical-align: top; }
+  thead th { border-top: 1.4px solid #000; border-bottom: 0.8px solid #000; }
+  tbody tr:last-child td { border-bottom: 1.4px solid #000; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.w { font-size: 8pt; } table.w td.n, table.w th.n { white-space: normal; } table.w th, table.w td { padding: 2px 4px; }
+  .cap { text-align: center; font-size: 9pt; margin: 0.2em 0 0.9em; }
+  figure { margin: 0.5em 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9pt; margin-top: 0.2em; }
+  .box { border: 0.8px solid #444; padding: 0.45em 0.8em; margin: 0.6em 0; page-break-inside: avoid; }
+  .box p { margin: 0.2em 0; }
+  code, .mono { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 8.6pt; }
+  ul { margin: 0.3em 0 0.3em 1.2em; padding-left: 0.6em; }
+  li { margin: 0.15em 0; text-align: justify; }
+  .si { color: #1a5e20; font-weight: bold; }
+  .no { color: #9b1c1c; font-weight: bold; }
+  .salto { page-break-before: always; }
+  .ref p { text-indent: -1.6em; padding-left: 1.6em; font-size: 9.2pt; }
+  .eq { text-align: center; margin: 0.4em 0; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="u">UNIVERSIDAD TECNOLÓGICA DE BOLÍVAR</div>
+  <div class="m">ARQUITECTURA DEL COMPUTADOR</div>
+  <div class="nrc">NRC: 1214</div>
+  <div class="t1">Examen parcial integrador</div>
+  <div class="t2">Clúster distribuido de inferencia LLM</div>
+  <div class="sub">Qwen2.5-3B-Instruct Q8_0 · llama.cpp RPC · COD RISC-V, 2.ª edición, capítulos 4, 5 y 6</div>
+  <div class="aut">Cristian Matteo Benitez Montes, T00078658</div>
+  <div class="rev">Revisado Por<br>Prof. Ronny Richard Junior Toro Hoyos</div>
+  <div class="fecha">25 de noviembre de 2026</div>
+</div>
+
+<h2>1 Resumen ejecutivo</h2>
+<p>Se montó un clúster de inferencia con un master (<code>llama-server</code>) y tres workers (<code>rpc-server</code>) en contenedores Docker sobre la red <code>10.0.50.0/24</code>, con límites de memoria por cgroup (master 3 GiB, workers 2 GiB) y red emulada con <code>tc netem</code>. El modelo, Qwen2.5-3B-Instruct Q8_0 (3,37 GiB), no cabe en ningún nodo: cargarlo completo en un worker o en el master termina con <code>OOMKilled: true</code> y exit 137. Se midieron <b>8 configuraciones × 2 escenarios × (1 calentamiento + 3 repeticiones)</b>, 80 registros con hash encadenado en <code>logs/metricas.jsonl</code>.</p>
+
+<div class="box">
+<p><b>Configuración ganadora (red A): C5</b>, que usa 2 workers con split proporcional 20:16, contexto de 4K, KV q8_0 y flash attention. Mediciones: TTFT 5,63 s, 10,77 tok/s y TPOT 92,8 ms, así que <span class="si">cumple el SLO</span>. La eficiencia es η = 0,97 del techo roofline medido.</p>
+<p><b>Costo:</b> TCO a 3 años de 17,7 M COP (CAPEX 9,17 M). Eso da <b>76 175 COP por 1M tokens</b> usando el 100 % de la jornada y <b>157 523 COP/1M</b> con la demanda real (37,5 M tokens/año, el 48 % de la capacidad).</p>
+<p><b>Red degradada (B):</b> ninguna configuración cumple el SLO completo. La más robusta es <b>C8</b>, que calcula la capa de salida en el master: TPOT de 100 ms (cumple) y TTFT de 6,7 s (no cumple). Moviendo esa capa, los 608 KB de logits por token dejan de cruzar la red y el tráfico por request baja de 206 a 24 MB.</p>
+<p><b>Conclusión:</b> el clúster se justifica solo por privacidad. Nunca empata con una API: el break-even contra DeepSeek pide 895 M tokens/año y la capacidad es de 77,5 M. Tampoco puede atender el pico de 3 req/s. <b>Recomendación:</b> un servidor con una sola RTX 4090. Su TCO es parecido (20,0 M frente a 17,7 M), tiene unas 18 veces más capacidad (estimada), cumple el SLO en cualquier red y permite el 7B Apache 2.0. El 3B medido tiene licencia no comercial.</p>
+</div>
+
+<h2>2 Arquitectura y topología</h2>
+<p>El host es un Ryzen 5 5600G sin GPU NVIDIA, así que se eligió el modelo del <b>Perfil B</b>, pero se montó con la maquinaria del Perfil A: Docker con cgroups reales, <code>tc</code> real y las IPs del enunciado. La regla de selección se cumple: 3,37 GiB es mayor que el nodo más grande (3 GiB) y menor que la suma de todos (9 GiB). llama.cpp RPC hace <b>pipeline parallelism</b>: cada worker recibe un bloque contiguo de capas.</p>
+<figure><img src="figuras/f1_topologia_C2-A.png" style="width:78%"><figcaption>Figura 2.1: Topología medida (C2-A). Los tamaños de cada shard salen del log de <code>llama-server</code> (<code>logs/raw/llama-server_C2-A.log</code>).</figcaption></figure>
+<p>Los contadores de <code>eth0</code> por nodo confirman una <b>estrella a través del master</b>. En C2-A, los workers envían 5,15 + 5,14 + 182,7 MB y el master recibe 193,0 MB; el master envía unos 9,3 MB a cada worker. No hay tráfico directo entre workers: cada salto de activaciones (8 KB por token) pasa por el master. El cuello de botella esperado era el enlace master–worker-3, que devuelve los logits: 151 936 × 4 B ≈ 608 KB por token. La Figura 2.2 muestra la variante que corrige eso (C7/C8).</p>
+<figure><img src="figuras/f1_topologia_C7-A.png" style="width:62%"><figcaption>Figura 2.2: Topología C7. <code>-ot ^output\.weight=CPU</code> deja la capa de salida en el master y worker-3 pasa a devolver solo el estado oculto (8 KB por token).</figcaption></figure>
+
+<h3>2.1 Evidencia de la partición y del OOM</h3>
+<table><thead><tr><th>Nodo (C2, split 1:1:1)</th><th class="n">Pesos</th><th class="n">KV 4K</th><th class="n">Cómputo</th><th class="n">Anon pico (cgroup)</th><th class="n">Límite</th></tr></thead><tbody>
+<tr><td>master (token_embd, mmap)</td><td class="n">315,3 MiB</td><td class="n">—</td><td class="n">76,1 MiB</td><td class="n">80,7 MiB</td><td class="n">3 072 MiB</td></tr>
+<tr><td>worker-1 (12 capas)</td><td class="n">1 015,6 MiB</td><td class="n">52,0 MiB</td><td class="n">232,0 MiB</td><td class="n">1 157,4 MiB</td><td class="n">2 048 MiB</td></tr>
+<tr><td>worker-2 (12 capas)</td><td class="n">937,4 MiB</td><td class="n">48,0 MiB</td><td class="n">196,0 MiB</td><td class="n">1 074,9 MiB</td><td class="n">2 048 MiB</td></tr>
+<tr><td>worker-3 (12 capas + salida)</td><td class="n">1 174,6 MiB</td><td class="n">44,0 MiB</td><td class="n">196,0 MiB</td><td class="n">1 306,7 MiB</td><td class="n">2 048 MiB</td></tr>
+<tr><td><b>Suma de shards</b></td><td class="n"><b>3 443 MiB</b></td><td class="n">144 MiB</td><td colspan="3">≈ archivo de 3 449 MiB ✓</td></tr>
+</tbody></table>
+<div class="cap">Tabla 2.1: Shards por nodo. El master marca 3 GiB en <code>docker stats</code> por la page cache del <code>mmap</code> (memoria reclamable); su memoria anónima es de solo 81 MiB.</div>
+
+<p><b>Prueba de OOM</b> (<code>logs/oom/</code>). Se usó <code>llama-cli --n-gpu-layers 99 --load-mode none</code>, sin <code>mmap</code>, para que el límite del cgroup aplique de verdad:</p>
+<ul>
+<li><b>worker-1 (2 GiB):</b> <code>Killed</code>, <code>ExitCode 137</code>, <code>OOMKilled: true</code>.</li>
+<li><b>master (3 GiB):</b> mismo resultado. Los pesos (3,37 GiB) ya superan su límite antes de sumar la KV y los buffers de cómputo (≈ 0,45 GiB).</li>
+</ul>
+
+<h2>3 Metodología y validez</h2>
+<table><thead><tr><th>Elemento</th><th>Valor</th></tr></thead><tbody>
+<tr><td>Hardware</td><td>Ryzen 5 5600G (6C/12T, AVX2), DDR4, sin GPU; VM de Docker con 9,6 GiB y 12 CPU</td></tr>
+<tr><td>Software</td><td>Docker Engine 29.8.0 (WSL2, kernel 6.18.33), llama.cpp b12751 (commit <code>532d674</code>, <code>-DGGML_RPC=ON</code>)</td></tr>
+<tr><td>Modelo</td><td>Qwen2.5-3B-Instruct Q8_0, 3 616 088 480 B, SHA-256 <code>6dcc2269…578ba1</code>, Qwen Research License</td></tr>
+<tr><td>Servidor</td><td><code>temperature 0</code>, <code>seed 42</code>, <code>n_predict 300</code>, <code>stream</code>, <code>cache_prompt false</code>, <code>ignore_eos</code>, 6 hilos por nodo</td></tr>
+<tr><td>Prompt</td><td><code>codigo/prompt.txt</code>: caso financiero en español, 184 palabras = <b>302 tokens</b> (la carga del enunciado fija 300)</td></tr>
+<tr><td>Protocolo</td><td>Por cada configuración y escenario: <code>compose down</code>, se vacía la page cache de la VM (<code>drop_caches</code>), se aplica <code>tc</code> en los 4 nodos y después carga el modelo. Luego 1 calentamiento (descartado, es el request "cold") y 3 repeticiones; se reporta mediana e IQR</td></tr>
+<tr><td>Muestreo</td><td>Memoria de cada nodo cada 0,5 s (cgroup <code>memory.current</code> y <code>anon</code>), bytes de <code>eth0</code> por nodo, <code>tc -s</code> (drops) y retransmisiones TCP antes y después de cada corrida; serie por token y bytes del master cada 50 ms</td></tr>
+</tbody></table>
+<div class="cap">Tabla 3.1: Entorno y protocolo (<code>codigo/run_bench.py</code>, <code>codigo/collect.py</code>)</div>
+
+<p><b>Espacio de búsqueda.</b> C1–C4 son las del enunciado. C5 combina 2 workers con 4K. C6 y C7 prueban mover la capa de salida al master. C6 quedó como anti-patrón medido: la regex sin anclar también movió los 36 <code>attn_output.weight</code>. C8 combina C5 y C7. En la exploración también se midió que 12 hilos por worker o <code>OMP_WAIT_POLICY=active/passive</code> empeoran el decode (de 10,3 a 4,6–6,7 tok/s) porque los 4 nodos comparten la CPU (<code>logs/exploracion/</code>).</p>
+
+<h2>4 Emulación de red</h2>
+<table><thead><tr><th>Escenario</th><th>Regla tc (egress, 4 nodos)</th><th class="n">RTT nominal</th><th class="n">RTT medido (mdev)</th><th class="n">iperf3</th><th class="n">Retrans. iperf3</th><th class="n">Pérdida ping</th></tr></thead><tbody>
+<tr><td>A</td><td><code>netem delay 0.5ms loss 0% rate 1000mbit</code></td><td class="n">1,0 ms</td><td class="n">1,351 ms (0,460)</td><td class="n">956,0 Mbit/s</td><td class="n">0</td><td class="n">0/20</td></tr>
+<tr><td>B</td><td><code>netem delay 2ms loss 0.1% rate 100mbit</code></td><td class="n">4,0 ms</td><td class="n">4,466 ms (0,337)</td><td class="n">95,5 Mbit/s</td><td class="n">88</td><td class="n">0/20</td></tr>
+</tbody></table>
+<div class="cap">Tabla 4.1: Verificación de red, master → worker-1 (<code>logs/red/</code>, <code>logs/tc/</code>). El sentido inverso da 956,0 y 95,5 Mbit/s.</div>
+<ul>
+<li><b>Por qué el RTT no es 0,5 ms.</b> El retardo se aplica en el egress de <i>cada</i> nodo, así que un ida y vuelta acumula 2 × 0,5 = 1,0 ms. Los 0,35 ms restantes son el paso por veth y bridge, la pila TCP/IP y la granularidad del temporizador de netem. Una sola muestra de 2,8 ms infla la mdev a 0,46 ms (jitter de planificación de la VM).</li>
+<li><b>Por qué el throughput no es 1 Gbps.</b> netem limita los bytes de trama (1 514 B por segmento) y TCP solo lleva 1 448 B útiles: 1 448/1 514 = 95,6 %, exactamente los 956 y 95,5 Mbit/s medidos. En B, la pérdida del 0,1 % provoca 77–88 retransmisiones en 10 s sin bajar el promedio.</li>
+<li><b>En un switch físico</b> el ancho de banda se fija con un <i>shaper</i> o <i>policer</i> por puerto (p. ej. <code>srr-queue bandwidth limit</code> o <code>police</code> en Cisco, o el rate limit por puerto de un switch administrable). La latencia y la pérdida no se pueden inyectar en un switch común: hace falta un equipo Linux en línea (bridge con netem) o un emulador WAN.</li>
+<li><b>Límites de emularlo en el host:</b> netem solo actúa en el egress; todos los nodos comparten la misma CPU y el mismo bus de memoria; la pérdida es Bernoulli independiente (la real llega en ráfagas); y no hay PHY, colas del switch ni contención de la fábrica.</li>
+</ul>
+
+<h2>5 Resultados A vs. B</h2>
+<table class="w"><thead><tr><th>Config</th><th>Esc.</th><th class="n">TTFT s (IQR)</th><th class="n">Prefill tok/s</th><th class="n">Gen. tok/s (IQR)</th><th class="n">TPOT ms</th><th class="n">Total s</th><th class="n">RAM worker MiB</th><th class="n">VRAM</th><th class="n">Red MB/req</th><th class="n">Drops</th><th>SLO</th></tr></thead><tbody>
+<tr><td>C1 3w 2K =</td><td>A</td><td class="n">5,78 (0,29)</td><td class="n">52,4</td><td class="n">10,38 (0,02)</td><td class="n">96,3</td><td class="n">34,6</td><td class="n">1 285</td><td class="n">n/a</td><td class="n">221,3</td><td class="n">0</td><td class="si">sí</td></tr>
+<tr><td></td><td>B</td><td class="n">7,42 (0,09)</td><td class="n">40,8</td><td class="n">6,40 (0,02)</td><td class="n">156,2</td><td class="n">54,1</td><td class="n">1 285</td><td class="n">n/a</td><td class="n">222,9</td><td class="n">61</td><td class="no">no</td></tr>
+<tr><td>C2 3w 4K =</td><td>A</td><td class="n">5,77 (0,01)</td><td class="n">52,5</td><td class="n">10,34 (0,14)</td><td class="n">96,7</td><td class="n">34,7</td><td class="n">1 307</td><td class="n">n/a</td><td class="n">221,3</td><td class="n">0</td><td class="si">sí</td></tr>
+<tr><td></td><td>B</td><td class="n">7,67 (0,24)</td><td class="n">39,5</td><td class="n">5,81 (0,01)</td><td class="n">172,3</td><td class="n">59,2</td><td class="n">1 307</td><td class="n">n/a</td><td class="n">222,7</td><td class="n">65</td><td class="no">no</td></tr>
+<tr><td>C3 2w 2K ∝</td><td>A</td><td class="n">5,85 (0,15)</td><td class="n">51,8</td><td class="n">10,67 (0,14)</td><td class="n">93,7</td><td class="n">34,1</td><td class="n">1 776</td><td class="n">n/a</td><td class="n">207,8</td><td class="n">0</td><td class="si">sí</td></tr>
+<tr><td></td><td>B</td><td class="n">6,68 (0,12)</td><td class="n">45,3</td><td class="n">6,03 (0,12)</td><td class="n">165,8</td><td class="n">56,2</td><td class="n">1 776</td><td class="n">n/a</td><td class="n">209,2</td><td class="n">61</td><td class="no">no</td></tr>
+<tr><td>C4 3w 4K ∝ q8</td><td>A</td><td class="n">5,51 (0,31)</td><td class="n">55,0</td><td class="n">10,34 (0,09)</td><td class="n">96,7</td><td class="n">34,6</td><td class="n">1 207</td><td class="n">n/a</td><td class="n">215,8</td><td class="n">0</td><td class="si">sí</td></tr>
+<tr><td></td><td>B</td><td class="n">7,50 (0,11)</td><td class="n">40,4</td><td class="n">5,72 (0,14)</td><td class="n">174,8</td><td class="n">59,8</td><td class="n">1 208</td><td class="n">n/a</td><td class="n">217,5</td><td class="n">70</td><td class="no">no</td></tr>
+<tr><td><b>C5 2w 4K ∝ q8</b></td><td>A</td><td class="n"><b>5,63 (0,03)</b></td><td class="n">53,9</td><td class="n"><b>10,77 (0,10)</b></td><td class="n"><b>92,8</b></td><td class="n">33,4</td><td class="n">1 773</td><td class="n">n/a</td><td class="n">204,3</td><td class="n">0</td><td class="si">sí</td></tr>
+<tr><td></td><td>B</td><td class="n">7,46 (0,55)</td><td class="n">40,6</td><td class="n">5,97 (0,17)</td><td class="n">167,5</td><td class="n">56,5</td><td class="n">1 773</td><td class="n">n/a</td><td class="n">205,8</td><td class="n">66</td><td class="no">no</td></tr>
+<tr><td>C6 (anti-patrón)</td><td>A</td><td class="n">6,84 (0,28)</td><td class="n">44,3</td><td class="n">4,86 (0,22)</td><td class="n">205,9</td><td class="n">68,9</td><td class="n">1 068</td><td class="n">n/a</td><td class="n">410,3</td><td class="n">0</td><td class="no">no</td></tr>
+<tr><td></td><td>B</td><td class="n">22,56 (0,45)</td><td class="n">13,4</td><td class="n">2,66 (0,25)</td><td class="n">376,6</td><td class="n">135,9</td><td class="n">1 068</td><td class="n">n/a</td><td class="n">415,1</td><td class="n">289</td><td class="no">no</td></tr>
+<tr><td>C7 3w salida@master</td><td>A</td><td class="n">6,19 (0,52)</td><td class="n">49,0</td><td class="n">9,75 (0,36)</td><td class="n">102,6</td><td class="n">36,7</td><td class="n">1 121</td><td class="n">n/a</td><td class="n">35,7</td><td class="n">0</td><td class="no">no</td></tr>
+<tr><td></td><td>B</td><td class="n">7,35 (0,15)</td><td class="n">41,2</td><td class="n">7,57 (0,15)</td><td class="n">132,2</td><td class="n">46,9</td><td class="n">1 121</td><td class="n">n/a</td><td class="n">35,7</td><td class="n">42</td><td class="no">no</td></tr>
+<tr><td>C8 2w salida@master</td><td>A</td><td class="n">6,03 (0,12)</td><td class="n">50,3</td><td class="n">10,48 (0,50)</td><td class="n">95,4</td><td class="n">34,7</td><td class="n">1 605</td><td class="n">n/a</td><td class="n">24,1</td><td class="n">0</td><td class="no">no*</td></tr>
+<tr><td></td><td>B</td><td class="n">6,67 (0,18)</td><td class="n">45,4</td><td class="n"><b>9,96 (0,58)</b></td><td class="n"><b>100,4</b></td><td class="n">36,7</td><td class="n">1 605</td><td class="n">n/a</td><td class="n">24,0</td><td class="n">25</td><td class="no">no</td></tr>
+</tbody></table>
+<div class="cap">Tabla 5.1: Mediana de 3 repeticiones (<code>resultados/tabla_resumen.csv</code>). SLO: TTFT ≤ 6 s y TPOT ≤ 150 ms. "=" es split igual y "∝" split proporcional. VRAM n/a porque no hay GPU. *C8-A falla el TTFT por 0,03 s.</div>
+
+<figure><img src="figuras/f2_barras_A_vs_B.png" style="width:94%"><figcaption>Figura 5.1: A vs. B en TTFT, tokens/s y TPOT (mediana; las barras de error son el IQR). La línea punteada marca el SLO.</figcaption></figure>
+<figure><img src="figuras/f3_serie_temporal.png" style="width:92%"><figcaption>Figura 5.2: Izquierda: tok/s instantáneos durante una generación (C2-r1). Derecha: bytes acumulados que recibe el master. La pendiente de C2 es el flujo de logits (~608 KB por token); C8 lo elimina.</figcaption></figure>
+<figure><img src="figuras/f4_memoria_por_nodo.png" style="width:88%"><figcaption>Figura 5.3: Memoria por nodo: pesos, KV y cómputo (del log de llama.cpp), runtime (memoria anónima medida menos los buffers) y libre hasta el límite del cgroup.</figcaption></figure>
+
+<h2>6 Almacenamiento y memoria</h2>
+<p><b>Cold start.</b> <code>t_cold ≈ t_carga + t_distribución_RPC</code>. En C5 los workers reciben 3 128 MiB (3,28 GB) de pesos por la red.</p>
+<table><thead><tr><th>Medio</th><th class="n">BW lectura</th><th class="n">t_carga (3,62 GB)</th><th class="n">t_dist. A (956 Mbit/s)</th><th class="n">t_cold A</th><th class="n">t_dist. B (95,5 Mbit/s)</th><th class="n">t_cold B</th><th class="n">COP/GB</th></tr></thead><tbody>
+<tr><td>NVMe (Kingston NV3 1 TB)</td><td class="n">3,5 GB/s</td><td class="n">1,0 s</td><td class="n">27,4 s</td><td class="n">28,4 s</td><td class="n">274,8 s</td><td class="n">275,8 s</td><td class="n">620</td></tr>
+<tr><td>SSD SATA (ADATA 1 TB)</td><td class="n">0,55 GB/s</td><td class="n">6,6 s</td><td class="n">27,4 s</td><td class="n">34,0 s</td><td class="n">274,8 s</td><td class="n">281,4 s</td><td class="n">571</td></tr>
+<tr><td>HDD (Seagate Barracuda 4 TB)</td><td class="n">0,15 GB/s</td><td class="n">24,1 s</td><td class="n">27,4 s</td><td class="n">51,5 s</td><td class="n">274,8 s</td><td class="n">298,9 s</td><td class="n">233</td></tr>
+<tr><td><b>Medido</b> (C5, VHDX sobre NVMe)</td><td></td><td></td><td></td><td class="n"><b>46,8 s</b></td><td></td><td class="n"><b>310,8 s</b></td><td></td></tr>
+</tbody></table>
+<div class="cap">Tabla 6.1: Tiempos de carga calculados vs. medidos. Precios: Falabella CO (NV3 619 900; ADATA 570 900; Barracuda 4 TB 931 900), consultados el 25-nov-2026.</div>
+<p>En B, el 88 % del cold start es la distribución RPC; el disco pesa poco porque el enlace es 30 veces más lento que un SSD SATA. En A, los ~18 s que el cálculo no explica son el protocolo RPC (al menos un ida y vuelta por tensor: el GGUF tiene 435), la reserva de buffers y el warmup. <b>Recomendación de almacenamiento:</b> el modelo en el NVMe del master, que es el único nodo que lee el GGUF; si hubiera una caché local de RPC (<code>rpc-server -c</code>), SSD SATA en los workers. Los logs y checkpoints van en HDD (233 COP/GB), porque son escrituras secuenciales que no están en la ruta crítica.</p>
+<figure><img src="figuras/f6_cold_warm.png" style="width:88%"><figcaption>Figura 6.1: Izquierda: TTFT del primer request tras reiniciar frente a la mediana warm. Derecha: tiempo hasta <code>/health</code> = ok (carga más distribución).</figcaption></figure>
+<p><b>Cold vs. warm.</b> El primer request después de reiniciar tiene casi el mismo TTFT que los siguientes (C5-A: 5,39 frente a 5,63 s). El TTFT es <b>100 % cómputo</b>: 302 tokens a ~54 tok/s de prefill dan 5,6 s. La carga (47 s en A, 311 s en B) termina antes de que el servidor responda <code>/health</code>, de modo que un usuario que llega durante un reinicio espera 47 + 5,6 s.</p>
+<p><b>Contexto máximo y concurrencia</b> (C5, el worker más cargado). Se usa <code>max_ctx = (2 048 − 30 runtime − 1 640,5 shard − 140,6 cómputo) MiB / 11 423 B por token</code>, donde 44,6 MiB de KV q8 / 4 096 = 11 423 B (21 de 36 capas). Resultado: <b>21 750 tokens, así que 4K cabe</b>. En worker-2, 54 780 tokens. Caben <b>5 sesiones simultáneas de 4K</b> (limita worker-1); con KV FP16 serían 2. Se midió con <code>-np 4</code> (<code>logs/concurrencia/</code>):</p>
+<table><thead><tr><th class="n">Requests simultáneos</th><th class="n">TTFT</th><th class="n">tok/s por usuario</th><th class="n">tok/s agregados (decode)</th><th class="n">Tiempo hasta el último token</th></tr></thead><tbody>
+<tr><td class="n">1</td><td class="n">6,30 s</td><td class="n">8,91</td><td class="n">8,9</td><td class="n">39,9 s</td></tr>
+<tr><td class="n">2</td><td class="n">12,59 s</td><td class="n">7,63</td><td class="n">15,3</td><td class="n">51,8 s</td></tr>
+<tr><td class="n">4</td><td class="n">22,28 s</td><td class="n">5,67</td><td class="n">22,7</td><td class="n">75,0 s</td></tr>
+</tbody></table>
+<div class="cap">Tabla 6.2: Concurrencia medida en C5-A con 4 slots. El decode por lotes escala (más intensidad aritmética), pero el prefill compartido viola el TTFT.</div>
+<p><b>3 req/s con contexto completo es imposible:</b> requiere 900 tok/s de prefill y 900 tok/s de generación, frente a ~54 y ~23 tok/s agregados. Incluso la demanda <i>media</i> (500 req/día = 0,017 req/s, con ~36 s de servicio cada una) da una utilización de ρ ≈ 0,63. En una cola M/D/1 eso significa una espera media de ρ·S/(2(1−ρ)) ≈ 30 s, de modo que el TTFT de cola rompe el SLO. Qué se sacrifica: o contexto (2K, prompts cortos) o latencia en la hora pico (cola con rechazo), o se cambia de hardware (§8).</p>
+
+<h2>7 Costos en COP y break-even</h2>
+<table><thead><tr><th>Ítem (Tabla CAPEX)</th><th class="n">Cant.</th><th class="n">Unitario COP</th><th class="n">Total COP</th><th>Fuente</th></tr></thead><tbody>
+<tr><td>Master Ryzen 7, 32 GB, NVMe, RTX 3060</td><td class="n">1</td><td class="n">4 500 000</td><td class="n">4 500 000</td><td>Anexo C; control: RTX 3060 en 1 999 999 (Mercado Libre, 25-nov-2026)</td></tr>
+<tr><td>Worker i5-4590, 16 GB, SSD, 1050 Ti</td><td class="n">2 (C5) / 3</td><td class="n">1 600 000</td><td class="n">3 200 000</td><td>Anexo C (sin cotizaciones locales equivalentes)</td></tr>
+<tr><td>Switch Gigabit 8 puertos</td><td class="n">1</td><td class="n">150 000</td><td class="n">150 000</td><td>Anexo C</td></tr>
+<tr><td>Cableado Cat6 + patch panel</td><td class="n">1</td><td class="n">120 000</td><td class="n">120 000</td><td>Anexo C</td></tr>
+<tr><td>UPS 1000 VA Forza NT-1011</td><td class="n">1</td><td class="n">399 900</td><td class="n">399 900</td><td>Ktronix, 25-nov-2026</td></tr>
+<tr><td>Mano de obra</td><td class="n">1</td><td class="n">800 000</td><td class="n">800 000</td><td>Anexo C</td></tr>
+<tr><td><b>CAPEX C5 (3 nodos)</b> / 4 nodos</td><td></td><td></td><td class="n"><b>9 169 900</b> / 10 769 900</td><td></td></tr>
+</tbody></table>
+<div class="cap">Tabla 7.1: CAPEX (<code>costos.xlsx</code>, hojas CAPEX y Supuestos)</div>
+<p><b>OPEX/año (C5):</b> energía 595 W × 8 h × 250 días × 800 COP/kWh = 952 000; internet 1 440 000; mantenimiento 5 % = 458 495. Total <b>2 850 495</b>. La depreciación (CAPEX/5 = 1 833 980) no se suma al TCO porque duplicaría el CAPEX. <b>TCO(3 años) = 17 721 385 COP.</b> Andina ya tiene los PCs, así que su inversión <i>incremental</i> es solo UPS + mano de obra (1,2 M), con un TCO incremental de 9,75 M.</p>
+<table><thead><tr><th>Utilización de la jornada</th><th class="n">tokens/año</th><th class="n">COP por 1M</th></tr></thead><tbody>
+<tr><td>25 %</td><td class="n">19,4&nbsp;M</td><td class="n">304 700</td></tr>
+<tr><td>50 %</td><td class="n">38,8&nbsp;M</td><td class="n">152 350</td></tr>
+<tr><td>100 % (capacidad, 10,77 tok/s)</td><td class="n">77,5&nbsp;M</td><td class="n">76 175</td></tr>
+<tr><td><b>Demanda real</b> (500 × 300 × 250)</td><td class="n">37,5 M (48 %)</td><td class="n"><b>157 523</b></td></tr>
+</tbody></table>
+<div class="cap">Tabla 7.2: El costo por token es fijo/volumen. El clúster cuesta lo mismo encendido u ocioso, así que con 25 % de uso cada token cuesta 4 veces más.</div>
+
+<table class="w"><thead><tr><th>Opción</th><th class="n">CAPEX</th><th class="n">OPEX/año</th><th class="n">TCO 3a</th><th class="n">tok/s</th><th class="n">COP/1M demanda</th><th class="n">COP/1M 100 %</th><th>Latencia</th><th>Priv.</th><th>Riesgo</th></tr></thead><tbody>
+<tr><td>A. Clúster C5 (medido)</td><td class="n">9,17&nbsp;M</td><td class="n">2,85&nbsp;M</td><td class="n">17,72&nbsp;M</td><td class="n">10,8</td><td class="n">157 523</td><td class="n">76 175</td><td>5,6 s / 93 ms</td><td class="si">Sí</td><td>PCs viejos; sin pico; licencia 3B no comercial</td></tr>
+<tr><td>B. RTX 4090 24 GB (estimado)</td><td class="n">11,10&nbsp;M</td><td class="n">2,95&nbsp;M</td><td class="n">19,96&nbsp;M</td><td class="n">≈195</td><td class="n">177 466</td><td class="n">4 737</td><td>≈0,1 s / ≈5 ms</td><td class="si">Sí</td><td>Un solo equipo, sin redundancia</td></tr>
+<tr><td>C. DeepSeek V4 Flash</td><td class="n">0</td><td class="n">1,63&nbsp;M</td><td class="n">4,88&nbsp;M</td><td class="n">—</td><td class="n">43 390</td><td class="n">4 990</td><td>red</td><td class="no">No</td><td>Viola la restricción</td></tr>
+<tr><td>C. OpenAI GPT-5 mini</td><td class="n">0</td><td class="n">1,72&nbsp;M</td><td class="n">5,16&nbsp;M</td><td class="n">—</td><td class="n">45 886</td><td class="n">7 486</td><td>red</td><td class="no">No</td><td>Viola la restricción</td></tr>
+<tr><td>C. Anthropic Haiku 4.5</td><td class="n">0</td><td class="n">2,19&nbsp;M</td><td class="n">6,57&nbsp;M</td><td class="n">—</td><td class="n">58 362</td><td class="n">19 962</td><td>red</td><td class="no">No</td><td>Viola la restricción</td></tr>
+</tbody></table>
+<div class="cap">Tabla 7.3: Comparación. B se estimó con roofline: 0,70 × 1 008 GB/s / 3,62 GB, y la RTX 4090 cotiza en 7,8 M (Stack PC). En C, USD/1M (in/out): 0,30/1,20, 0,25/2,00 y 1,00/5,00, con TRM 3 326,96 (19-nov-2026); carga 1:1 e internet incluido.</div>
+<figure><img src="figuras/f5_pareto.png" style="width:66%"><figcaption>Figura 7.1: Pareto entre costo por 1M tokens y tok/s. C5-A no está dominada: es la más rápida y la más barata entre las que cumplen el SLO.</figcaption></figure>
+<figure><img src="figuras/f7_break_even.png" style="width:70%"><figcaption>Figura 7.2: Costo por 1M tokens según el volumen anual. Las rectas de A y B son costos fijos; las curvas de las API son variables más internet.</figcaption></figure>
+<p><b>Break-even contra la API</b> (<code>(TCO/3 − internet) / precio</code>): 895 M tokens/año contra DeepSeek, 597 M contra GPT-5 mini y 224 M contra Haiku 4.5. La capacidad medida es de 77,5 M tokens/año: <b>el break-even no es alcanzable con este hardware</b>, ni siquiera contra la API más cara (haría falta 2,9 veces la capacidad, con un 100 % de utilización que la cola de §6 vuelve imposible). Frente al servidor GPU, que tiene la misma privacidad, los dos son costo fijo: con la demanda real el clúster es 2,2 M más barato en 3 años, pero la GPU ofrece 18 veces más capacidad y es la única opción que soporta el pico.</p>
+<figure><img src="figuras/f8_tornado.png" style="width:62%"><figcaption>Figura 7.3: Sensibilidad del COP/1M del clúster con 50 % de utilización. Energía 600/1 000 COP/kWh: 146 212 / 158 488. Utilización 25/100 %: 304 700 / 76 175. Throughput ±30 %: 217 643 / 117 192. Precio de la API ±50 %: el break-even va de 1 790 M a 597 M tokens/año.</figcaption></figure>
+<p><b>Conclusión económica.</b> El clúster no se justifica por costo: con la demanda real, una API sale entre 2,7 y 3,6 veces más barata (43 390–58 362 contra 157 523 COP/1M). Se justifica <b>solo por privacidad</b>. Como la privacidad es obligatoria, la comparación pertinente es contra el servidor GPU único: casi el mismo TCO (−11 %), pero sin margen para el pico, sin cumplir el SLO en una red degradada y con una licencia que impide el uso comercial del 3B.</p>
+
+<h2>8 Análisis, recomendación y riesgos</h2>
+<p><b>P1. Cuello de botella A vs. B.</b> El que más se degradó fue el <b>decode</b>: en C2 cae de 10,34 a 5,81 tok/s (−44 %) y el TPOT sube 75,6 ms. El prefill cae de 52,5 a 39,5 tok/s (−25 %, +1,9 s de TTFT) (Tabla 5.1). Con los bytes medidos: cada token devuelve 608 KB de logits, que a 95,5 Mbit/s tardan 51 ms. A eso se suman unos 4 ida y vuelta por token, cada uno 3,1 ms más lento que en A (4,47 − 1,35), ≈ 12,5 ms. La predicción es +63 ms; los 12 ms restantes son retransmisiones (61–70 drops de tc por request). La intuición decía lo contrario (el prefill mueve más datos por pasada), pero el prefill es <i>una</i> pasada en lote: ~2,5 MB por salto, unos 6 saltos, ≈ 1,3 s. El decode, en cambio, repite 300 veces una transferencia síncrona. La prueba: C8 quita los logits de la red y la diferencia B − A en TPOT baja de 75,6 a 5,0 ms.</p>
+<p><b>P2. Escalabilidad.</b> Agregar 4 workers más en el mismo switch <b>aumenta la capacidad, no la velocidad</b>. Con 7 × 2 GiB cabría el 7B Q8 (8,1 GB). Pero con batch 1 el pipeline es secuencial, así que el tiempo por token es la suma del cómputo de todas las etapas (constante, porque los bytes de pesos totales no cambian) más la red por salto. La fracción paralelizable es f ≈ 0 y Amdahl da S = 1/((1−f) + f/n) ≈ 1. Los datos ya lo muestran: pasar de 3 a 2 workers <i>mejora</i> el decode (C2 → C5: 10,34 → 10,77 tok/s en A, 5,81 → 5,97 en B) porque elimina un salto. Con más etapas, la más lenta (worker-3 con la capa de salida, o el enlace del master) marca el ritmo. Solo hay aceleración si varios requests se solapan en el pipeline (Tabla 6.2: 2,5 veces de throughput agregado).</p>
+<p><b>P3. Pipeline vs. tensor.</b> Se usó <b>pipeline parallelism</b> (RPC por capas). Tensor parallelism haría un all-reduce de 8 KB por capa, con 36 × 2 sincronizaciones por token; a 1,35 ms de RTT serían ≥ 97 ms de red por token, más que todo el cómputo (C6, que solo agrega 36 viajes, ya cae a 4,9 tok/s). <b>Punto de cruce:</b> la red deja de dominar cuando <code>bytes·8/BW + h·RTT &lt; t_cómputo</code>. Con logits remotos (5,0 Mbit por token, h = 4, t_cómputo ≈ 93 ms) eso pasa con BW ≥ 5,0 Mbit / (93 − 4·RTT) ms ≈ <b>56 Mbit/s</b>. Sin logits (C8, ~0,6 Mbit por token) basta con unos 7 Mbit/s. Con 10 Gbps, la red de C5 bajaría de ~10 ms a ~1 ms por token (TPOT de 93 a ~85 ms, +10 %), pero el decode seguiría limitado por la memoria (η = 0,97). Tensor parallelism con 10 Gbps solo tendría sentido si cada nodo tuviera su propio bus de memoria (clúster físico).</p>
+<p><b>P4. Upgrade prioritario.</b></p>
+<table><thead><tr><th>Opción</th><th class="n">COP</th><th>Efecto medido o estimado</th><th>COP/1M (100 %)</th><th>Veredicto</th></tr></thead><tbody>
+<tr><td>Capa de salida en el master (C8)</td><td class="n">0</td><td>B: 5,97 → 9,96 tok/s (+67 %); tráfico −88 %</td><td>137 429 → 82 367 (B)</td><td class="si">Hacer ya</td></tr>
+<tr><td>Servidor RTX 4090 (reemplazo)</td><td class="n">11,1&nbsp;M</td><td>10,8 → ≈195 tok/s; TTFT &lt; 1 s</td><td>76 175 → 4 737</td><td class="si">Prioritario: 155 COP por cada COP/1M ahorrado; ~60 000 COP por tok/s</td></tr>
+<tr><td>Switch 10 Gbps</td><td class="n">—</td><td>Red ≈ 10 % del TPOT en A (≈3 % con C8): Amdahl ≤ +11 %</td><td>≥ 68 600</td><td>No</td></tr>
+<tr><td>CPU de los workers</td><td class="n">—</td><td>Decode con η = 0,97 del BW de memoria: solo sirve si trae más BW (DDR5); el prefill sí mejoraría</td><td>—</td><td>No</td></tr>
+<tr><td>RAM del master</td><td class="n">—</td><td>Usa 81 MiB anónimos de 3 GiB</td><td>sin cambio</td><td>No</td></tr>
+<tr><td>NVMe</td><td class="n">—</td><td>Solo afecta al cold start (disco ≈ 1 s de 47 s)</td><td>sin cambio</td><td>No</td></tr>
+</tbody></table>
+<div class="cap">Tabla 8.1: Upgrades cuantificados. El costo de la GPU ya está dentro del TCO de la opción B (19,96 M, dentro del presupuesto de 15 M de inversión).</div>
+<p><b>Roofline.</b> El BW efectivo medido dentro de la VM es de 37,5 GB/s con 6 hilos y el pico FP32 de 443,7 GFLOP/s (<code>logs/roofline/membench.jsonl</code>). Con W = 3,285 GB leídos por token (todo el GGUF menos <code>token_embd</code>, del que se lee una fila) y la KV de 4K en q8, el techo es min(37,5 / (3,285 + 0,080), 443,7 / (2 × 3,40)) = min(11,14; 65,2) = 11,14 tok/s: el decode es <i>memory-bound</i>. La eficiencia de C5-A es η = 10,77 / 11,14 = <b>0,97</b> (bonus de rendimiento completo); en C8-B, η = 0,89.</p>
+<p><b>P5. Viabilidad.</b> Para Andina AI <b>no es racional</b> como solución de producción. No llega al pico de 3 req/s, la cola rompe el TTFT incluso con la demanda media y con la demanda real el costo por token es entre 2,7 y 3,6 veces el de una API. Sería racional con estas condiciones: (i) privacidad obligatoria, (ii) volumen bajo y sin picos (≤ 1 request a la vez), (iii) hardware que ya se tiene (costo hundido: TCO incremental de 9,75 M), (iv) red local estable (A) y (v) un modelo con licencia comercial. <b>Recomendación:</b> un servidor GPU único (RTX 4090 o 3090 de 24 GB) con Qwen2.5-7B Q8_0 (Apache 2.0, 8,1 GB caben en 24 GB), que cumple privacidad, SLO y licencia. El clúster puede quedar como piloto o respaldo con la configuración C8.</p>
+<p><b>P6. Validez del experimento.</b> (1) <b>Un solo host:</b> las 4 "máquinas" comparten 6 núcleos y un solo bus DDR4. En un clúster físico cada nodo tendría su propio BW, aunque con batch 1 las etapas siguen siendo secuenciales. (2) <b>Contenedores:</b> el cgroup limita la RAM pero no aísla caché ni BW. (3) <b>Red emulada:</b> retardo solo de egress, pérdida Bernoulli, sin switch real. (4) <b>Solo CPU y modelo 3B:</b> los workers del enunciado tienen GTX 1050 Ti y el 7B, así que los tok/s absolutos no se trasladan, aunque sí las proporciones de red. (5) <b>Q8_0:</b> no se midió la calidad. Para validar en un clúster físico se mediría: BW de memoria y <code>nvidia-smi</code> por nodo, potencia en el enchufe (vatímetro) para el OPEX, latencia y throughput reales del switch con <code>ping</code>/<code>iperf3</code>, la distribución de pérdidas del enlace y la concurrencia con tráfico real de usuarios.</p>
+<p><b>Riesgos.</b> Licencia no comercial del 3B. Punto único de falla en el master. Equipos viejos (i5-4590, 2014). Cola en la hora pico. Los precios del Anexo C sin cotización local para los workers.</p>
+
+<h2>Anexos</h2>
+<p><b>A. Archivos.</b> <code>logs/metricas.jsonl</code> (80 registros con hash encadenado; <code>python codigo/collect.py --verify logs/metricas.jsonl</code> → ok). <code>logs/raw/&lt;config&gt;-&lt;esc&gt;/</code>: <code>docker_compose_ps.txt</code>, <code>docker_stats.txt</code>, <code>docker_inspect.json</code>, <code>estado_nodos.json</code> y <code>rpc-server_worker-*.log</code>. <code>logs/raw/llama-server_*.log</code>. <code>logs/tc/tc_qdisc_show_*.txt</code>. <code>logs/red/</code>: ping, iperf3 JSON y <code>tc -s</code>. <code>logs/oom/</code>. <code>logs/baseline/</code> (nodo único sin RPC: 9,0–10,1 tok/s, el mismo orden que el clúster). <code>logs/exploracion/</code>. <code>logs/concurrencia/</code>: las 4 escrituras paralelas corrompieron 2 de 6 líneas; quedan 4 válidas, una por cada N. <code>logs/roofline/</code>.</p>
+<p><b>B. Comandos.</b> <code>docker compose up -d</code> con <code>RPC_LIST</code>, <code>TENSOR_SPLIT</code>, <code>CTX</code>, <code>KV_TYPE</code>, <code>FLASH_ATTN</code> y <code>EXTRA_ARGS</code>; <code>bash /codigo/tc.sh eth0 A|B</code> en cada nodo; <code>python codigo/run_bench.py --netcheck</code>; <code>python codigo/analisis.py</code>. El detalle está en <code>README.md</code>.</p>
+<p><b>C. Uso de IA.</b> Se usó Claude (Anthropic) mediante Claude Code para programar y depurar los scripts y para redactar borradores. Todas las cifras salen de los logs crudos mediante <code>codigo/analisis.py</code>.</p>
+<div class="ref">
+<p>[1] D. Patterson y J. Hennessy, <i>Computer Organization and Design: RISC-V Edition</i>, 2.ª ed., Morgan Kaufmann, caps. 4–6.</p>
+<p>[2] S. Williams, A. Waterman y D. Patterson, «Roofline: An Insightful Visual Performance Model for Multicore Architectures», <i>Communications of the ACM</i>, 52(4), 2009.</p>
+<p>[3] ggml-org, llama.cpp b12751, <code>tools/rpc</code>; Qwen Team, Qwen2.5-3B-Instruct-GGUF, Hugging Face (commit 7dabda4).</p>
+</div>
+</body>
+</html>

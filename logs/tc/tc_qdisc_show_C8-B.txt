@@ -1,0 +1,11 @@
+## master
+qdisc netem 8045: root refcnt 13 limit 1000 delay 2ms loss 0.1% rate 100Mbit
+
+## worker-1
+qdisc netem 8046: root refcnt 13 limit 1000 delay 2ms loss 0.1% rate 100Mbit
+
+## worker-2
+qdisc netem 8047: root refcnt 13 limit 1000 delay 2ms loss 0.1% rate 100Mbit
+
+## worker-3
+qdisc netem 8048: root refcnt 13 limit 1000 delay 2ms loss 0.1% rate 100Mbit

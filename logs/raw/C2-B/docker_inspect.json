@@ -1,0 +1,1031 @@
+[
+    {
+        "Id": "e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321",
+        "Created": "2026-11-26T00:29:47.672049243Z",
+        "Path": "bash",
+        "Args": [
+            "-c",
+            "for i in $(seq 1 600); do [ -f /tmp/net_ready ] \u0026\u0026 break; sleep 0.5; done\nllama-server -m /models/qwen2.5-3b-instruct-q8_0.gguf \\\n  --rpc \"worker-1:50052,worker-2:50052,worker-3:50052\" \\\n  --tensor-split \"1,1,1\" -ngl \"99\" \\\n  -c \"4096\" -n 300 -np 1 -t 6 -fit off \\\n  --cache-type-k \"f16\" --cache-type-v \"f16\" -fa \"off\"  \\\n  --host 0.0.0.0 --port 8080 --metrics -lv 4 2\u003e\u00261 | tee /logs/raw/llama-server_C2-B.log\n"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 78951,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-26T00:29:48.378885731Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:3a14615a90140877dc96ff8c4b3f33a873bfa1ea5387fad2f6af2e12b1ef9d54",
+        "ResolvConfPath": "/var/lib/docker/containers/e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321/hostname",
+        "HostsPath": "/var/lib/docker/containers/e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321/hosts",
+        "LogPath": "/var/lib/docker/containers/e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321/e9d095bf3bd727a4586336d104d1bc9d85294fe97b5a57055ed474e454e51321-json.log",
+        "Name": "/master",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models:/models:ro",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs:/logs:rw",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo:/codigo:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cluster",
+            "PortBindings": {
+                "8080/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_NET_ADMIN"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 3221225472,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 3221225472,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "Destination": "/codigo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs",
+                "Destination": "/logs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models",
+                "Destination": "/models",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "master",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "ExposedPorts": {
+                "8080/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "OMP_WAIT_POLICY=",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/bin"
+            ],
+            "Cmd": [
+                "bash",
+                "-c",
+                "for i in $(seq 1 600); do [ -f /tmp/net_ready ] \u0026\u0026 break; sleep 0.5; done\nllama-server -m /models/qwen2.5-3b-instruct-q8_0.gguf \\\n  --rpc \"worker-1:50052,worker-2:50052,worker-3:50052\" \\\n  --tensor-split \"1,1,1\" -ngl \"99\" \\\n  -c \"4096\" -n 300 -np 1 -t 6 -fit off \\\n  --cache-type-k \"f16\" --cache-type-v \"f16\" -fa \"off\"  \\\n  --host 0.0.0.0 --port 8080 --metrics -lv 4 2\u003e\u00261 | tee /logs/raw/llama-server_C2-B.log\n"
+            ],
+            "Image": "llamacpp-rpc:b12751",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "e7fff470bde5538d5d4ecd02820cd41de0f4c98d8148e4d9fcd7b7ba7e7c535c",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "worker-2:service_started:false,worker-3:service_started:false,worker-1:service_started:false",
+                "com.docker.compose.image": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "cluster",
+                "com.docker.compose.project.config_files": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo\\docker-compose.yml",
+                "com.docker.compose.project.working_dir": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "com.docker.compose.service": "master",
+                "com.docker.compose.version": "5.5.1",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "6fae8e28c99542a93989994e39231e6597fd9b5bcdfc2a5ed045b17a9db3299c",
+            "SandboxKey": "/var/run/docker/netns/6fae8e28c995",
+            "Ports": {
+                "8080/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "8080"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "Networks": {
+                "cluster": {
+                    "IPAMConfig": {
+                        "IPv4Address": "10.0.50.11"
+                    },
+                    "Links": null,
+                    "Aliases": [
+                        "master",
+                        "master"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "7d32953c2284a0aa657b764ce706c6f539c2ef71843ec7999e397b486d31a713",
+                    "EndpointID": "51bd48e18ce87ca01eeba331238d5dc14ec960e8840209984d041905b44a10ca",
+                    "Gateway": "10.0.50.1",
+                    "IPAddress": "10.0.50.11",
+                    "MacAddress": "be:b3:a8:32:e2:02",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "master",
+                        "e9d095bf3bd7"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+            "size": 1243,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003",
+        "Created": "2026-11-26T00:29:47.599342484Z",
+        "Path": "rpc-server",
+        "Args": [
+            "-H",
+            "0.0.0.0",
+            "-p",
+            "50052",
+            "-t",
+            "6"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 78840,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-26T00:29:48.026878317Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:3a14615a90140877dc96ff8c4b3f33a873bfa1ea5387fad2f6af2e12b1ef9d54",
+        "ResolvConfPath": "/var/lib/docker/containers/1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003/hostname",
+        "HostsPath": "/var/lib/docker/containers/1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003/hosts",
+        "LogPath": "/var/lib/docker/containers/1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003/1ba18c2a0992dc0566b8f5a9ad22c69e71fd0ea8480c6ee0a804c230f3f70003-json.log",
+        "Name": "/worker-1",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models:/models:ro",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs:/logs:rw",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo:/codigo:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cluster",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_NET_ADMIN"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 2147483648,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 2147483648,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "Destination": "/codigo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs",
+                "Destination": "/logs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models",
+                "Destination": "/models",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "worker-1",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "OMP_WAIT_POLICY=",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/bin"
+            ],
+            "Cmd": [
+                "rpc-server",
+                "-H",
+                "0.0.0.0",
+                "-p",
+                "50052",
+                "-t",
+                "6"
+            ],
+            "Image": "llamacpp-rpc:b12751",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "35178ba96c5000103f751a3a12e829c0e2847f596d7ef2b7bd114f7d1b0b7f11",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "cluster",
+                "com.docker.compose.project.config_files": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo\\docker-compose.yml",
+                "com.docker.compose.project.working_dir": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "com.docker.compose.service": "worker-1",
+                "com.docker.compose.version": "5.5.1",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "e7c871b4cdbf934191ecb3f41bf69f242578b357cc9528e6ab9ae6fa08d856ce",
+            "SandboxKey": "/var/run/docker/netns/e7c871b4cdbf",
+            "Ports": {},
+            "Networks": {
+                "cluster": {
+                    "IPAMConfig": {
+                        "IPv4Address": "10.0.50.12"
+                    },
+                    "Links": null,
+                    "Aliases": [
+                        "worker-1",
+                        "worker-1"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "7d32953c2284a0aa657b764ce706c6f539c2ef71843ec7999e397b486d31a713",
+                    "EndpointID": "e2bed5750ee5add6b0d79034a03307c094e5054910005be1afa41f0618f58515",
+                    "Gateway": "10.0.50.1",
+                    "IPAddress": "10.0.50.12",
+                    "MacAddress": "2a:97:e3:92:33:46",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "worker-1",
+                        "1ba18c2a0992"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+            "size": 1243,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca",
+        "Created": "2026-11-26T00:29:47.218001575Z",
+        "Path": "rpc-server",
+        "Args": [
+            "-H",
+            "0.0.0.0",
+            "-p",
+            "50052",
+            "-t",
+            "6"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 78896,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-26T00:29:48.194795331Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:3a14615a90140877dc96ff8c4b3f33a873bfa1ea5387fad2f6af2e12b1ef9d54",
+        "ResolvConfPath": "/var/lib/docker/containers/fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca/hostname",
+        "HostsPath": "/var/lib/docker/containers/fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca/hosts",
+        "LogPath": "/var/lib/docker/containers/fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca/fd64ea7107c45874cf72d853b1d6b1fc6bd24aafd3d9fab65bbe37f5faf9c3ca-json.log",
+        "Name": "/worker-2",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models:/models:ro",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs:/logs:rw",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo:/codigo:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cluster",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_NET_ADMIN"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 2147483648,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 2147483648,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "Destination": "/codigo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs",
+                "Destination": "/logs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models",
+                "Destination": "/models",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "worker-2",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "OMP_WAIT_POLICY=",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/bin"
+            ],
+            "Cmd": [
+                "rpc-server",
+                "-H",
+                "0.0.0.0",
+                "-p",
+                "50052",
+                "-t",
+                "6"
+            ],
+            "Image": "llamacpp-rpc:b12751",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "e41b925350e4e3603c3d46263cb9748e5614c04f1b7afafd451553ca16260b73",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "cluster",
+                "com.docker.compose.project.config_files": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo\\docker-compose.yml",
+                "com.docker.compose.project.working_dir": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "com.docker.compose.service": "worker-2",
+                "com.docker.compose.version": "5.5.1",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "e58c1050f9a872a569f451d21cda9bd7a861d2a9e7a918c5715122470472cecb",
+            "SandboxKey": "/var/run/docker/netns/e58c1050f9a8",
+            "Ports": {},
+            "Networks": {
+                "cluster": {
+                    "IPAMConfig": {
+                        "IPv4Address": "10.0.50.13"
+                    },
+                    "Links": null,
+                    "Aliases": [
+                        "worker-2",
+                        "worker-2"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "7d32953c2284a0aa657b764ce706c6f539c2ef71843ec7999e397b486d31a713",
+                    "EndpointID": "0dc9b82527e014644e3153c0466730af13989316b47d829aaac3b0dae4fdb7dd",
+                    "Gateway": "10.0.50.1",
+                    "IPAddress": "10.0.50.13",
+                    "MacAddress": "fe:35:64:62:65:9c",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "worker-2",
+                        "fd64ea7107c4"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+            "size": 1243,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87",
+        "Created": "2026-11-26T00:29:47.437418418Z",
+        "Path": "rpc-server",
+        "Args": [
+            "-H",
+            "0.0.0.0",
+            "-p",
+            "50052",
+            "-t",
+            "6"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 78784,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-26T00:29:47.789691467Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:3a14615a90140877dc96ff8c4b3f33a873bfa1ea5387fad2f6af2e12b1ef9d54",
+        "ResolvConfPath": "/var/lib/docker/containers/1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87/hostname",
+        "HostsPath": "/var/lib/docker/containers/1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87/hosts",
+        "LogPath": "/var/lib/docker/containers/1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87/1177405d42ee8cbfa268b7c273934a2fa85bedacd7490888c450740cc21dcd87-json.log",
+        "Name": "/worker-3",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs:/logs:rw",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo:/codigo:ro",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models:/models:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cluster",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_NET_ADMIN"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 2147483648,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 2147483648,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "Destination": "/codigo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs",
+                "Destination": "/logs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models",
+                "Destination": "/models",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "worker-3",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "OMP_WAIT_POLICY=",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/bin"
+            ],
+            "Cmd": [
+                "rpc-server",
+                "-H",
+                "0.0.0.0",
+                "-p",
+                "50052",
+                "-t",
+                "6"
+            ],
+            "Image": "llamacpp-rpc:b12751",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "eb6df642d288f7e3431e55be8c9a9b811fa592b0b54611eb960c008836e2c607",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "cluster",
+                "com.docker.compose.project.config_files": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo\\docker-compose.yml",
+                "com.docker.compose.project.working_dir": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "com.docker.compose.service": "worker-3",
+                "com.docker.compose.version": "5.5.1",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "6dbbaec8493dc6acf05e93444e22e257354649b3467da84da374024bf5b03d19",
+            "SandboxKey": "/var/run/docker/netns/6dbbaec8493d",
+            "Ports": {},
+            "Networks": {
+                "cluster": {
+                    "IPAMConfig": {
+                        "IPv4Address": "10.0.50.14"
+                    },
+                    "Links": null,
+                    "Aliases": [
+                        "worker-3",
+                        "worker-3"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "7d32953c2284a0aa657b764ce706c6f539c2ef71843ec7999e397b486d31a713",
+                    "EndpointID": "9bb2da99780944ae4cefeec9640e3b0aee25efaee6b12aba41282e3690032439",
+                    "Gateway": "10.0.50.1",
+                    "IPAddress": "10.0.50.14",
+                    "MacAddress": "de:bf:06:21:fd:6b",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "worker-3",
+                        "1177405d42ee"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+            "size": 1243,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

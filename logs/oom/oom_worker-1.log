@@ -1,0 +1,14 @@
+ Network cluster Creating 
+ Network cluster Creating 
+ Network cluster Created 
+ Network cluster Created 
+ Container oom-worker-1 Creating 
+ Container oom-worker-1 Created 
+limite_cgroup: 2147483648
+
+libgomp: Invalid value for environment variable OMP_WAIT_POLICY=: X
+
+
+Loading model... |-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|bash: line 1:     8 Killed                  llama-cli -m /models/qwen2.5-3b-instruct-q8_0.gguf --n-gpu-layers 99 --load-mode none -c 4096 -p 'Hola' -n 16 -st 2>&1
+
+exit_code_cliente=137

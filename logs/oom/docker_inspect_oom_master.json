@@ -1,0 +1,248 @@
+[
+    {
+        "Id": "6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170",
+        "Created": "2026-11-26T00:01:43.422548722Z",
+        "Path": "bash",
+        "Args": [
+            "-c",
+            "echo 'limite_cgroup:' $(cat /sys/fs/cgroup/memory.max); llama-cli -m /models/qwen2.5-3b-instruct-q8_0.gguf --n-gpu-layers 99 --load-mode none -c 4096 -p 'Hola' -n 16 -st 2\u003e\u00261"
+        ],
+        "State": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": true,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 137,
+            "Error": "",
+            "StartedAt": "2026-11-26T00:01:43.508742694Z",
+            "FinishedAt": "2026-11-26T00:01:58.605118929Z"
+        },
+        "Image": "sha256:3a14615a90140877dc96ff8c4b3f33a873bfa1ea5387fad2f6af2e12b1ef9d54",
+        "ResolvConfPath": "/var/lib/docker/containers/6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170/hostname",
+        "HostsPath": "/var/lib/docker/containers/6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170/hosts",
+        "LogPath": "/var/lib/docker/containers/6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170/6047196c74f8e57d2867c155c6225fadc493bcaa234950dff81da9c84f936170-json.log",
+        "Name": "/oom-master",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models:/models:ro",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs:/logs:rw",
+                "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo:/codigo:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cluster",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_NET_ADMIN"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 3221225472,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 3221225472,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "Destination": "/codigo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\logs",
+                "Destination": "/logs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\models",
+                "Destination": "/models",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "master",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": true,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": true,
+            "StdinOnce": true,
+            "Env": [
+                "OMP_WAIT_POLICY=",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/bin"
+            ],
+            "Cmd": [
+                "bash",
+                "-c",
+                "echo 'limite_cgroup:' $(cat /sys/fs/cgroup/memory.max); llama-cli -m /models/qwen2.5-3b-instruct-q8_0.gguf --n-gpu-layers 99 --load-mode none -c 4096 -p 'Hola' -n 16 -st 2\u003e\u00261"
+            ],
+            "Image": "llamacpp-rpc:b12751",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "52f3913167fe2c319afdd350aa6f72b788313f8f29e13233a6636ac86d246c52",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+                "com.docker.compose.oneoff": "True",
+                "com.docker.compose.project": "cluster",
+                "com.docker.compose.project.config_files": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo\\docker-compose.yml",
+                "com.docker.compose.project.working_dir": "C:\\Users\\Matt\\Desktop\\parcial arquitectura\\codigo",
+                "com.docker.compose.service": "master",
+                "com.docker.compose.slug": "c58fd42593fb18f5bf7dbdd4d242794986bbb3827082d89f8e1cdaeedcdae839",
+                "com.docker.compose.version": "5.5.1",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "Networks": {
+                "cluster": {
+                    "IPAMConfig": {
+                        "IPv4Address": "10.0.50.11"
+                    },
+                    "Links": null,
+                    "Aliases": [
+                        "oom-master"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "f36ca029932b43d727e60cb79ac55713060d12d9961d8adb604ac34735f359cd",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "oom-master",
+                        "6047196c74f8",
+                        "master"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:4e1623123d01ce64bf488c672e904690c5c751888c0b93f18a22b939cb3a6de4",
+            "size": 1243,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

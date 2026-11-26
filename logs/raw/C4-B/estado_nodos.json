@@ -1,0 +1,30 @@
+{
+  "master": {
+    "Status": "running",
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "Memory": 3221225472,
+    "IP": "10.0.50.11"
+  },
+  "worker-1": {
+    "Status": "running",
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "Memory": 2147483648,
+    "IP": "10.0.50.12"
+  },
+  "worker-2": {
+    "Status": "running",
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "Memory": 2147483648,
+    "IP": "10.0.50.13"
+  },
+  "worker-3": {
+    "Status": "running",
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "Memory": 2147483648,
+    "IP": "10.0.50.14"
+  }
+}

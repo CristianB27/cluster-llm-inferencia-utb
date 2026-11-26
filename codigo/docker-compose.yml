@@ -1,0 +1,74 @@
+# Clúster de inferencia LLM: 1 master (llama-server) + 3 workers (rpc-server), solo CPU.
+# Perfil B ejecutado sobre Docker (cgroups + tc reales). Ver README.md.
+# Las variables se cargan desde configs/<CONFIG>.env:  docker compose --env-file configs/C1.env up -d
+name: cluster
+
+x-node: &node
+  image: llamacpp-rpc:b12751
+  cap_add: [NET_ADMIN]          # necesario para tc netem dentro del contenedor
+  volumes:
+    - ../models:/models:ro
+    - ../logs:/logs
+    - ./:/codigo:ro
+  restart: "no"
+  environment:
+    OMP_WAIT_POLICY: "${OMP_WAIT:-}"   # vacío = política por defecto de libgomp; active y passive se midieron peor (logs/exploracion)
+
+services:
+  worker-1:
+    <<: *node
+    container_name: worker-1
+    hostname: worker-1
+    mem_limit: 2g
+    memswap_limit: 2g            # = mem_limit -> sin swap
+    command: ["rpc-server", "-H", "0.0.0.0", "-p", "50052", "-t", "${WORKER_THREADS:-6}"]
+    networks: { cluster: { ipv4_address: 10.0.50.12 } }
+
+  worker-2:
+    <<: *node
+    container_name: worker-2
+    hostname: worker-2
+    mem_limit: 2g
+    memswap_limit: 2g
+    command: ["rpc-server", "-H", "0.0.0.0", "-p", "50052", "-t", "${WORKER_THREADS:-6}"]
+    networks: { cluster: { ipv4_address: 10.0.50.13 } }
+
+  worker-3:
+    <<: *node
+    container_name: worker-3
+    hostname: worker-3
+    mem_limit: 2g
+    memswap_limit: 2g
+    command: ["rpc-server", "-H", "0.0.0.0", "-p", "50052", "-t", "${WORKER_THREADS:-6}"]
+    networks: { cluster: { ipv4_address: 10.0.50.14 } }
+
+  master:
+    <<: *node
+    container_name: master
+    hostname: master
+    mem_limit: 3g                # < tamaño del modelo (3,37 GiB): no puede cargarlo solo
+    memswap_limit: 3g
+    ports: ["8080:8080"]
+    depends_on: [worker-1, worker-2, worker-3]
+    # El master espera a que tc esté aplicado (archivo /tmp/net_ready) antes de cargar el modelo,
+    # para que el cold start (distribución RPC) ocurra en el escenario de red elegido.
+    command:
+      - bash
+      - -c
+      - |
+        for i in $$(seq 1 600); do [ -f /tmp/net_ready ] && break; sleep 0.5; done
+        llama-server -m /models/qwen2.5-3b-instruct-q8_0.gguf \
+          --rpc "${RPC_LIST:-worker-1:50052,worker-2:50052,worker-3:50052}" \
+          --tensor-split "${TENSOR_SPLIT:-1,1,1}" -ngl "${NGL:-99}" \
+          -c "${CTX:-4096}" -n 300 -np "${NP:-1}" -t 6 -fit off \
+          --cache-type-k "${KV_TYPE:-f16}" --cache-type-v "${KV_TYPE:-f16}" -fa "${FLASH_ATTN:-off}" ${EXTRA_ARGS:-} \
+          --host 0.0.0.0 --port 8080 --metrics -lv 4 2>&1 | tee /logs/raw/llama-server_${LABEL:-manual}.log
+    networks: { cluster: { ipv4_address: 10.0.50.11 } }
+
+networks:
+  cluster:
+    name: cluster
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.50.0/24

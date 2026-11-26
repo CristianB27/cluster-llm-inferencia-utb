@@ -1,0 +1,19 @@
+## master
+qdisc netem 8009: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+ Sent 4684166386 bytes 3114686 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+## worker-1
+qdisc netem 800a: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+ Sent 1254963233 bytes 861606 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+## worker-2
+qdisc netem 800b: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+ Sent 964972 bytes 14110 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+## worker-3
+qdisc netem 800c: root refcnt 13 limit 1000 delay 499us rate 1Gbit
+ Sent 2427152 bytes 18344 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0

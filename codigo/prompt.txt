@@ -1,0 +1,5 @@
+Eres analista financiero en Cartagena. Responde en español, de forma estructurada.
+
+Una empresa comercializadora de insumos médicos reportó en el último año ingresos operacionales de 18.400 millones de pesos, con un crecimiento del 12 % frente al año anterior. El costo de ventas representó el 64 % de los ingresos y los gastos administrativos subieron un 21 %. La utilidad operacional cayó del 11 % al 8 % de los ingresos. La cartera promedio pasó de 45 a 72 días, mientras que los proveedores siguen exigiendo pago a 30 días. La deuda financiera de corto plazo aumentó en 2.100 millones y la tasa promedio de los créditos es del 16 % efectivo anual. El inventario creció un 35 %, aunque las ventas solo crecieron un 12 %. La gerencia planea abrir dos sedes nuevas el próximo año financiadas con más deuda bancaria.
+
+Tu tarea: identifica los tres riesgos financieros más importantes, explica cómo se relacionan entre sí, calcula el impacto aproximado del aumento de la cartera sobre el capital de trabajo y recomienda tres acciones priorizadas para la gerencia, justificando cada una con datos.

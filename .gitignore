@@ -1,0 +1,6 @@
+# Modelo GGUF (3,6 GB): se descarga con el comando del README y se verifica por SHA-256
+models/
+__pycache__/
+*.pyc
+codigo/membench
+reporte.pdf

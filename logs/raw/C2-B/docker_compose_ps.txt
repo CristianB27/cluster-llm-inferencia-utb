@@ -1,0 +1,7 @@
+NAME           IMAGE                 COMMAND                  SERVICE    CREATED          STATUS                        PORTS
+master         llamacpp-rpc:b12751   "bash -c 'for i in $…"   master     9 minutes ago    Up 9 minutes                  0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+oom-master     llamacpp-rpc:b12751   "bash -c 'echo 'limi…"   master     37 minutes ago   Exited (137) 37 minutes ago   
+oom-worker-1   llamacpp-rpc:b12751   "bash -c 'echo 'limi…"   worker-1   37 minutes ago   Exited (137) 37 minutes ago   
+worker-1       llamacpp-rpc:b12751   "rpc-server -H 0.0.0…"   worker-1   9 minutes ago    Up 9 minutes                  
+worker-2       llamacpp-rpc:b12751   "rpc-server -H 0.0.0…"   worker-2   9 minutes ago    Up 9 minutes                  
+worker-3       llamacpp-rpc:b12751   "rpc-server -H 0.0.0…"   worker-3   9 minutes ago    Up 9 minutes                  

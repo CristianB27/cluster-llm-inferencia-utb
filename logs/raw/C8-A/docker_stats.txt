@@ -1,0 +1,5 @@
+CONTAINER ID   NAME       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O     PIDS
+9aa7072b4a47   master     0.00%     2.478GiB / 3GiB     82.61%    35.8MB / 3.02GB   79.2MB / 0B   25
+ab3445811a29   worker-3   0.00%     3.008MiB / 2GiB     0.15%     2.03kB / 126B     0B / 0B       1
+fcb4226f68c5   worker-2   0.00%     1.413GiB / 2GiB     70.65%    1.43GB / 12.9MB   8.43MB / 0B   14
+7f4f01282c0d   worker-1   0.00%     1.571GiB / 2GiB     78.55%    1.59GB / 22.8MB   147kB / 0B    14

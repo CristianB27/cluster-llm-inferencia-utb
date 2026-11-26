@@ -1,0 +1,134 @@
+{
+ "red": {
+  "A": {
+   "ping_tx": 20,
+   "ping_rx": 20,
+   "perdida_pct": 0.0,
+   "rtt_min": 1.104,
+   "rtt_avg": 1.351,
+   "rtt_max": 2.837,
+   "rtt_mdev": 0.46,
+   "iperf": {
+    "enviado_Mbps": 958.3567754802667,
+    "recibido_Mbps": 955.9712529886617,
+    "retransmisiones": 0
+   },
+   "iperf_rev": {
+    "enviado_Mbps": 958.1922610254272,
+    "recibido_Mbps": 955.9916000786318,
+    "retransmisiones": 0
+   }
+  },
+  "B": {
+   "ping_tx": 20,
+   "ping_rx": 20,
+   "perdida_pct": 0.0,
+   "rtt_min": 4.12,
+   "rtt_avg": 4.466,
+   "rtt_max": 5.243,
+   "rtt_mdev": 0.337,
+   "iperf": {
+    "enviado_Mbps": 96.76769489803671,
+    "recibido_Mbps": 95.4620321076616,
+    "retransmisiones": 88
+   },
+   "iperf_rev": {
+    "enviado_Mbps": 96.41826635007321,
+    "recibido_Mbps": 95.51470012269642,
+    "retransmisiones": 77
+   }
+  }
+ },
+ "costos": {
+  "ref": {
+   "config": "C5",
+   "escenario": "A",
+   "gen_tok_s": 10.770374252134388,
+   "ttft_s": 5.6257,
+   "tpot_ms": 92.847,
+   "workers": 2
+  },
+  "capex_cluster": 9169900,
+  "opex_cluster": 2850495.0,
+  "tco_cluster": 17721385.0,
+  "capacidad_cluster": 77546694.61536759,
+  "cop_1m_cluster": {
+   "0.25": 304700.45758276357,
+   "0.5": 152350.22879138179,
+   "1.0": 76175.11439569089
+  },
+  "cop_1m_cluster_demanda": 157523.42222222223,
+  "util_real": 0.48357960562987745,
+  "gpu": {
+   "capex": 11099901,
+   "opex": 2954995.0499999993,
+   "tco3": 19964886.15,
+   "tps": 195.1279687713836,
+   "cop_1m_100": 4736.892873646184,
+   "cop_1m_demanda": 177465.65466666664
+  },
+  "apis": [
+   {
+    "nombre": "DeepSeek V4 Flash",
+    "cop_1m": 4990.4400000000005,
+    "tco3_demanda": 4881424.5,
+    "break_even_tok_anio": 895137168.9336677
+   },
+   {
+    "nombre": "OpenAI GPT-5 mini",
+    "cop_1m": 7485.66,
+    "tco3_demanda": 5162136.75,
+    "break_even_tok_anio": 596758112.6224452
+   },
+   {
+    "nombre": "Anthropic Claude Haiku 4.5",
+    "cop_1m": 19961.760000000002,
+    "tco3_demanda": 6565698.0,
+    "break_even_tok_anio": 223784292.23341691
+   }
+  ],
+  "sensibilidad": [
+   [
+    "Energía (COP/kWh)",
+    600,
+    800,
+    1000,
+    146211.99166391988,
+    152350.22879138179,
+    158488.4659188437,
+    "Clúster, utilización base 50 %"
+   ],
+   [
+    "Utilización",
+    0.25,
+    0.5,
+    1.0,
+    304700.45758276357,
+    152350.22879138179,
+    76175.11439569089,
+    "Domina el costo por token"
+   ],
+   [
+    "Throughput (± 30 %)",
+    7.54,
+    10.77,
+    14.0,
+    217643.18398768827,
+    152350.22879138179,
+    117192.48368567831,
+    ""
+   ],
+   [
+    "Precio API DeepSeek (± 50 %)",
+    0.5,
+    1.0,
+    1.5,
+    2495.2200000000003,
+    4990.4400000000005,
+    7485.660000000001,
+    "Mueve la referencia; el break-even escala 1/precio"
+   ]
+  ],
+  "capex_incremental_cluster": 1199900
+ }
+}

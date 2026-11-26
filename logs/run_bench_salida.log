@@ -1,0 +1,70 @@
+
+=== C1-A: Línea base: 3 workers, 2K, split igual, KV FP16
+  carga (cold start, distribución RPC incluida): 46.5 s
+  C1-A-w: TTFT=5.8867s pp=51.5 gen=10.43 tok/s TPOT=95.899ms red=221.3MB drops=0
+  C1-A-r1: TTFT=5.994s pp=50.5 gen=10.41 tok/s TPOT=96.042ms red=221.3MB drops=0
+  C1-A-r2: TTFT=5.4224s pp=55.9 gen=10.38 tok/s TPOT=96.345ms red=221.3MB drops=0
+  C1-A-r3: TTFT=5.7848s pp=52.4 gen=10.38 tok/s TPOT=96.348ms red=221.3MB drops=0
+
+=== C2-A: Más contexto: 3 workers, 4K, split igual, KV FP16
+  carga (cold start, distribución RPC incluida): 47.5 s
+  C2-A-w: TTFT=5.9693s pp=50.9 gen=10.34 tok/s TPOT=96.672ms red=221.3MB drops=0
+  C2-A-r1: TTFT=5.7716s pp=52.5 gen=10.34 tok/s TPOT=96.734ms red=221.3MB drops=0
+  C2-A-r2: TTFT=5.7942s pp=52.3 gen=10.17 tok/s TPOT=98.373ms red=221.3MB drops=0
+  C2-A-r3: TTFT=5.7653s pp=52.5 gen=10.44 tok/s TPOT=95.778ms red=221.3MB drops=0
+
+=== C3-A: Menos nodos: 2 workers, 2K, split proporcional a RAM libre (worker-2 lleva la capa de salida)
+  carga (cold start, distribución RPC incluida): 47.6 s
+  C3-A-w: TTFT=5.9681s pp=50.8 gen=10.62 tok/s TPOT=94.123ms red=207.8MB drops=0
+  C3-A-r1: TTFT=5.7565s pp=52.6 gen=10.75 tok/s TPOT=93.047ms red=207.8MB drops=0
+  C3-A-r2: TTFT=5.8495s pp=51.8 gen=10.47 tok/s TPOT=95.507ms red=207.8MB drops=0
+  C3-A-r3: TTFT=6.0467s pp=50.1 gen=10.67 tok/s TPOT=93.726ms red=207.8MB drops=0
+
+=== C4-A: Optimizada: 3 workers, 4K, split proporcional (worker-3 lleva la salida), KV q8_0 + flash attention
+  carga (cold start, distribución RPC incluida): 46.4 s
+  C4-A-w: TTFT=5.8759s pp=51.6 gen=10.36 tok/s TPOT=96.517ms red=215.9MB drops=0
+  C4-A-r1: TTFT=6.0803s pp=49.8 gen=10.46 tok/s TPOT=95.594ms red=215.8MB drops=0
+  C4-A-r2: TTFT=5.4659s pp=55.4 gen=10.34 tok/s TPOT=96.731ms red=215.8MB drops=0
+  C4-A-r3: TTFT=5.5065s pp=55.0 gen=10.28 tok/s TPOT=97.309ms red=215.8MB drops=0
+
+=== C5-A: Extra: 2 workers, 4K, split proporcional, KV q8_0 + flash attention (menor CAPEX/energía)
+  carga (cold start, distribución RPC incluida): 46.8 s
+  C5-A-w: TTFT=5.3949s pp=56.2 gen=10.82 tok/s TPOT=92.418ms red=204.3MB drops=0
+  C5-A-r1: TTFT=5.6703s pp=53.4 gen=10.59 tok/s TPOT=94.422ms red=204.3MB drops=0
+  C5-A-r2: TTFT=5.6122s pp=54.0 gen=10.78 tok/s TPOT=92.734ms red=204.3MB drops=0
+  C5-A-r3: TTFT=5.6257s pp=53.9 gen=10.77 tok/s TPOT=92.847ms red=204.3MB drops=0
+
+=== C1-B: Línea base: 3 workers, 2K, split igual, KV FP16
+  carga (cold start, distribución RPC incluida): 295.5 s
+  C1-B-w: TTFT=7.5159s pp=40.4 gen=6.44 tok/s TPOT=155.235ms red=222.9MB drops=59
+  C1-B-r1: TTFT=7.4178s pp=40.8 gen=6.40 tok/s TPOT=156.187ms red=222.9MB drops=61
+  C1-B-r2: TTFT=7.3331s pp=41.3 gen=6.39 tok/s TPOT=156.548ms red=222.8MB drops=69
+  C1-B-r3: TTFT=7.5084s pp=40.3 gen=6.43 tok/s TPOT=155.595ms red=222.9MB drops=60
+
+=== C2-B: Más contexto: 3 workers, 4K, split igual, KV FP16
+  carga (cold start, distribución RPC incluida): 307.7 s
+  C2-B-w: TTFT=7.554s pp=40.2 gen=6.28 tok/s TPOT=159.339ms red=222.9MB drops=70
+  C2-B-r1: TTFT=7.2667s pp=41.7 gen=5.79 tok/s TPOT=172.626ms red=222.7MB drops=65
+  C2-B-r2: TTFT=7.6694s pp=39.5 gen=5.81 tok/s TPOT=172.261ms red=222.9MB drops=78
+  C2-B-r3: TTFT=7.7552s pp=39.0 gen=5.81 tok/s TPOT=172.021ms red=222.7MB drops=51
+
+=== C3-B: Menos nodos: 2 workers, 2K, split proporcional a RAM libre (worker-2 lleva la capa de salida)
+  carga (cold start, distribución RPC incluida): 310.8 s
+  C3-B-w: TTFT=6.9318s pp=43.8 gen=6.18 tok/s TPOT=161.807ms red=209.2MB drops=67
+  C3-B-r1: TTFT=6.6823s pp=45.3 gen=6.24 tok/s TPOT=160.271ms red=209.2MB drops=57
+  C3-B-r2: TTFT=6.5882s pp=46.0 gen=6.03 tok/s TPOT=165.828ms red=209.2MB drops=75
+  C3-B-r3: TTFT=6.82s pp=44.4 gen=6.00 tok/s TPOT=166.75ms red=209.1MB drops=61
+
+=== C4-B: Optimizada: 3 workers, 4K, split proporcional (worker-3 lleva la salida), KV q8_0 + flash attention
+  carga (cold start, distribución RPC incluida): 310.4 s
+  C4-B-w: TTFT=7.3787s pp=41.1 gen=5.77 tok/s TPOT=173.228ms red=217.5MB drops=80
+  C4-B-r1: TTFT=7.4982s pp=40.4 gen=5.72 tok/s TPOT=174.795ms red=217.5MB drops=70
+  C4-B-r2: TTFT=7.5407s pp=40.1 gen=5.80 tok/s TPOT=172.306ms red=217.5MB drops=71
+  C4-B-r3: TTFT=7.317s pp=41.4 gen=5.52 tok/s TPOT=181.274ms red=217.3MB drops=67
+
+=== C5-B: Extra: 2 workers, 4K, split proporcional, KV q8_0 + flash attention (menor CAPEX/energía)
+  carga (cold start, distribución RPC incluida): 310.8 s
+  C5-B-w: TTFT=6.716s pp=45.1 gen=6.29 tok/s TPOT=158.901ms red=205.7MB drops=57
+  C5-B-r1: TTFT=7.4569s pp=40.6 gen=6.12 tok/s TPOT=163.457ms red=205.7MB drops=66
+  C5-B-r2: TTFT=6.3705s pp=47.5 gen=5.97 tok/s TPOT=167.507ms red=205.8MB drops=72
+  C5-B-r3: TTFT=7.4803s pp=40.5 gen=5.78 tok/s TPOT=173.105ms red=205.8MB drops=58

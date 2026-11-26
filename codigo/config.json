@@ -1,0 +1,87 @@
+{
+  "modelo": {
+    "archivo": "qwen2.5-3b-instruct-q8_0.gguf",
+    "sha256": "6dcc22694c8654b045ec40bbe350212b88893fd9010e8474bae5b19a43578ba1",
+    "bytes": 3616088480
+  },
+  "protocolo": {
+    "calentamiento": 1,
+    "repeticiones": 3,
+    "n_predict": 300,
+    "temperature": 0,
+    "seed": 42,
+    "escenarios": [
+      "A",
+      "B"
+    ]
+  },
+  "configuraciones": {
+    "C1": {
+      "nota": "Línea base: 3 workers, 2K, split igual, KV FP16",
+      "workers": 3,
+      "ctx": 2048,
+      "tensor_split": "1,1,1",
+      "kv": "f16",
+      "flash_attn": "off"
+    },
+    "C2": {
+      "nota": "Más contexto: 3 workers, 4K, split igual, KV FP16",
+      "workers": 3,
+      "ctx": 4096,
+      "tensor_split": "1,1,1",
+      "kv": "f16",
+      "flash_attn": "off"
+    },
+    "C3": {
+      "nota": "Menos nodos: 2 workers, 2K, split proporcional a RAM libre (worker-2 lleva la capa de salida)",
+      "workers": 2,
+      "ctx": 2048,
+      "tensor_split": "20,16",
+      "kv": "f16",
+      "flash_attn": "off"
+    },
+    "C4": {
+      "nota": "Optimizada: 3 workers, 4K, split proporcional (worker-3 lleva la salida), KV q8_0 + flash attention",
+      "workers": 3,
+      "ctx": 4096,
+      "tensor_split": "13,13,10",
+      "kv": "q8_0",
+      "flash_attn": "on"
+    },
+    "C5": {
+      "nota": "Extra: 2 workers, 4K, split proporcional, KV q8_0 + flash attention (menor CAPEX/energía)",
+      "workers": 2,
+      "ctx": 4096,
+      "tensor_split": "20,16",
+      "kv": "q8_0",
+      "flash_attn": "on"
+    },
+    "C6": {
+      "nota": "Anti-patrón medido: regex -ot sin anclar; además de la capa de salida movió al master los 36 attn_output.weight (36 viajes extra por token)",
+      "workers": 3,
+      "ctx": 4096,
+      "tensor_split": "1,1,1",
+      "kv": "q8_0",
+      "flash_attn": "on",
+      "extra_args": "-ot output\\.weight=CPU"
+    },
+    "C7": {
+      "nota": "Optimizada para red: 3 workers, 4K, KV q8_0 + flash attention, solo la capa de salida (^output.weight) en el master: los logits no cruzan la red",
+      "workers": 3,
+      "ctx": 4096,
+      "tensor_split": "1,1,1",
+      "kv": "q8_0",
+      "flash_attn": "on",
+      "extra_args": "-ot ^output\\.weight=CPU"
+    },
+    "C8": {
+      "nota": "Optimizada final: 2 workers (menos saltos), 4K, KV q8_0 + flash attention, capa de salida en el master (logits locales), split 1,1",
+      "workers": 2,
+      "ctx": 4096,
+      "tensor_split": "1,1",
+      "kv": "q8_0",
+      "flash_attn": "on",
+      "extra_args": "-ot ^output\\.weight=CPU"
+    }
+  }
+}
