@@ -333,24 +333,31 @@ def topology(label, rows):
 def figures(rows, groups, conf):
     cfgs = [c for c in CFG_ORDER if any(r["config"] == c for r in rows)]
     R = {(r["config"], r["escenario"]): r for r in rows}
-    for lab in ("C2-A", "C7-A"):
+    for lab in ("C2-A",):
         if lab.split("-")[0] in cfgs:
             topology(lab, rows)
 
-    # F2: barras A vs B
-    fig, ax = plt.subplots(1, 3, figsize=(10, 3))
-    x = np.arange(len(cfgs))
-    for j, (key, iq, lab, lim) in enumerate([("ttft_s", "ttft_iqr", "TTFT (s)", 6.0), ("gen_tok_s", "gen_iqr", "Generación (tok/s)", 6.7),
-                                             ("tpot_ms", "tpot_iqr", "TPOT (ms)", 150)]):
+    # F2: barras A vs B (sin C6, el anti-patrón, que aplastaría la escala; sus valores están en la Tabla 5.1)
+    cf = [c for c in cfgs if c != "C6"]
+    fig, ax = plt.subplots(1, 3, figsize=(10, 2.9))
+    x = np.arange(len(cf))
+    specs = [("ttft_s", "ttft_iqr", "TTFT (s) · menor es mejor", 6.0, "SLO ≤ 6 s"),
+             ("gen_tok_s", "gen_iqr", "Generación (tok/s) · mayor es mejor", 6.7, "SLO ≥ 6,7"),
+             ("tpot_ms", "tpot_iqr", "TPOT (ms) · menor es mejor", 150, "SLO ≤ 150 ms")]
+    for j, (key, iq, lab, lim, txt) in enumerate(specs):
         for k, sc in enumerate("AB"):
-            v = [R.get((c, sc), {}).get(key) or 0 for c in cfgs]
-            e = [R.get((c, sc), {}).get(iq) or 0 for c in cfgs]
-            ax[j].bar(x + (k - 0.5) * 0.38, v, 0.38, yerr=e, capsize=2, color=COL[sc], label=f"Escenario {sc}")
-        ax[j].axhline(lim, color="k", ls="--", lw=0.8)
-        ax[j].text(len(cfgs) - 0.5, lim, " SLO", va="bottom", ha="right", fontsize=7)
-        ax[j].set_xticks(x, cfgs)
-        ax[j].set_title(lab)
-    ax[0].legend(fontsize=7, loc="lower left")
+            v = [R[(c, sc)][key] for c in cf]
+            e = [R[(c, sc)][iq] for c in cf]
+            ax[j].bar(x + (k - 0.5) * 0.38, v, 0.38, yerr=e, capsize=2, color=COL[sc],
+                      label=("Red A (1 Gbps, 0,5 ms)" if sc == "A" else "Red B (100 Mbps, 2 ms, 0,1 % pérdida)"))
+        ax[j].axhline(lim, color="k", ls="--", lw=0.9)
+        ax[j].annotate(txt, (len(cf) - 0.5, lim), xytext=(0, 3), textcoords="offset points", ha="right", fontsize=7,
+                       bbox=dict(fc="white", ec="none", pad=0.5))
+        ax[j].set_xticks(x, cf)
+        ax[j].set_title(lab, fontsize=8.5)
+    ax[0].set_ylim(0, 9)
+    h, l = ax[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=2, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, 1.07))
     save(fig, "f2_barras_A_vs_B.png")
 
     # F3: serie temporal (C2 r1 A vs B; o la primera config disponible)
@@ -378,7 +385,7 @@ def figures(rows, groups, conf):
         save(fig, "f3_serie_temporal.png")
 
     # F4: descomposición de memoria por nodo
-    sel = [c for c in ("C2", "C5", "C7") if (c, "A") in R][:3] or cfgs[:2]
+    sel = [c for c in ("C2", "C5", "C8") if (c, "A") in R][:3] or cfgs[:2]
     fig, axs = plt.subplots(1, len(sel), figsize=(3.6 * len(sel), 3.2), squeeze=False)
     for ax, c in zip(axs[0], sel):
         buf = parse_buffers(f"{c}-A")
@@ -409,56 +416,79 @@ def figures(rows, groups, conf):
     axs[0][0].legend(fontsize=7, loc="upper right")
     save(fig, "f4_memoria_por_nodo.png")
 
-    # F5: Pareto costo/1M vs tok/s (C6 fuera de escala, se anota); etiquetas en columna con líneas guía
-    fig, ax = plt.subplots(figsize=(6.6, 4.0))
-    fuera, vis = [], []
-    for r in rows:
-        if r["cop_1m_100"] > 180000:
-            fuera.append(f"{r['config']}-{r['escenario']}: {r['gen_tok_s']:.1f} tok/s, {r['cop_1m_100']:,.0f} COP/1M".replace(",", " "))
+    # F5: Pareto. Con TCO fijo, COP/1M = TCO / (3·tok/s·3600·8·250): cada config cae sobre la curva de su número de nodos
+    fig, ax = plt.subplots(figsize=(6.4, 3.7))
+    xs = np.linspace(5.3, 11.4, 200)
+    for w, ls in ((3, "-"), (2, "--")):
+        t3 = tco(capex_cluster(w), watts(w))
+        ax.plot(xs, [cop_1m(t3, tokens_anio(v, 1.0)) for v in xs], color="#a0aec0", ls=ls, lw=1.1,
+                label=f"costo fijo: master + {w} workers (TCO {t3/1e6:.1f} M)")
+    vis = [r for r in rows if r["config"] != "C6"]
+    for r in vis:
+        ax.scatter(r["gen_tok_s"], r["cop_1m_100"], color=COL[r["escenario"]],
+                   marker="o" if r["slo"] == "sí" else "x", s=46, zorder=3)
+    grupos = []
+    for r in sorted(vis, key=lambda z: (z["escenario"], z["gen_tok_s"])):
+        for g in grupos:
+            if (g[0]["escenario"] == r["escenario"] and abs(g[0]["gen_tok_s"] - r["gen_tok_s"]) < 0.3
+                    and abs(g[0]["cop_1m_100"] - r["cop_1m_100"]) < 4000):
+                g.append(r)
+                break
         else:
-            vis.append(r)
-            ax.scatter(r["gen_tok_s"], r["cop_1m_100"], color=COL[r["escenario"]], marker="o" if r["slo"] == "sí" else "x", s=42, zorder=3)
-    ys = [r["cop_1m_100"] for r in vis]
-    y0, y1 = min(ys) - 8000, max(ys) + 12000
-    ax.set_ylim(y0, y1)
-    ax.set_xlim(min(r["gen_tok_s"] for r in vis) - 0.4, 12.6)
-    lab = sorted(vis, key=lambda r: r["cop_1m_100"])
-    for k, r in enumerate(lab):
-        ty = y0 + (k + 0.7) * (y1 - y0) / (len(lab) + 0.4)
-        ax.annotate(f"{r['config']}-{r['escenario']}  {r['gen_tok_s']:.2f} tok/s · {r['cop_1m_100']/1000:.0f} k",
-                    (r["gen_tok_s"], r["cop_1m_100"]), xytext=(11.25, ty), fontsize=6.3, va="center",
-                    arrowprops=dict(arrowstyle="-", lw=0.4, color="#a0aec0"))
-    best = min((r for r in rows if r["slo"] == "sí"), key=lambda r: r["cop_1m_100"], default=None)
-    if best:
-        ax.scatter(best["gen_tok_s"], best["cop_1m_100"], s=200, facecolors="none", edgecolors="k", zorder=4)
-    if fuera:
-        ax.text(0.02, 0.97, "Fuera de escala:\n" + "\n".join(fuera), transform=ax.transAxes, fontsize=6.3, va="top",
-                bbox=dict(fc="white", ec="#a0aec0"))
-    ax.scatter([], [], color=COL["A"], marker="o", label="A, cumple SLO")
-    ax.scatter([], [], color=COL["A"], marker="x", label="A, no cumple")
-    ax.scatter([], [], color=COL["B"], marker="x", label="B, no cumple")
-    ax.scatter([], [], s=120, facecolors="none", edgecolors="k", label="ganadora (no dominada)")
-    ax.legend(fontsize=6.5, loc="center left")
+            grupos.append([r])
+    for g in grupos:
+        nm = "/".join(sorted(z["config"] for z in g)) + "-" + g[0]["escenario"]
+        xm = np.mean([z["gen_tok_s"] for z in g])
+        ym = np.mean([z["cop_1m_100"] for z in g])
+        ax.annotate(nm, (xm, ym), xytext=(6, 4), textcoords="offset points", fontsize=7)
+    best = min((r for r in rows if r["slo"] == "sí"), key=lambda r: r["cop_1m_100"])
+    txt = f"ganadora {best['config']}-{best['escenario']}\n{best['gen_tok_s']:.2f} tok/s · {best['cop_1m_100']:,.0f} COP/1M".replace(",", " ")
+    ax.annotate(txt, (best["gen_tok_s"], best["cop_1m_100"]), xytext=(-150, -2), textcoords="offset points", fontsize=7,
+                arrowprops=dict(arrowstyle="->", lw=0.7), va="center")
+    ax.scatter([], [], color=COL["A"], marker="o", label="red A, cumple SLO")
+    ax.scatter([], [], color=COL["A"], marker="x", label="red A, no cumple")
+    ax.scatter([], [], color=COL["B"], marker="x", label="red B, no cumple")
+    ax.legend(fontsize=6.8, loc="upper right")
     ax.set(xlabel="Generación (tok/s, mediana de 3)", ylabel="COP por 1M tokens (100 % de la jornada)",
-           title="Pareto costo vs. rendimiento")
+           title="Costo vs. rendimiento: abajo a la derecha es mejor")
+    ax.set_ylim(60000, 200000)
     save(fig, "f5_pareto.png")
 
-    # F6: cold vs warm
-    fig, ax = plt.subplots(1, 2, figsize=(10, 3))
-    x = np.arange(len(cfgs))
-    for k, sc in enumerate("AB"):
-        cold = [R.get((c, sc), {}).get("ttft_cold_s") or 0 for c in cfgs]
-        wrm = [R.get((c, sc), {}).get("ttft_s") or 0 for c in cfgs]
-        ax[0].bar(x + (k - 0.5) * 0.38, cold, 0.38, color=COL[sc], alpha=0.45, label=f"{sc}: 1.er request (cold)")
-        ax[0].bar(x + (k - 0.5) * 0.38, wrm, 0.38, color=COL[sc], label=f"{sc}: mediana warm", fill=False, edgecolor=COL[sc], hatch="//")
-        ld = [R.get((c, sc), {}).get("t_carga_s") or 0 for c in cfgs]
-        ax[1].bar(x + (k - 0.5) * 0.38, ld, 0.38, color=COL[sc], label=f"Escenario {sc}")
-    ax[0].set_xticks(x, cfgs)
-    ax[0].set(title="TTFT: primer request tras reinicio vs. warm", ylabel="s")
-    ax[0].legend(fontsize=6)
-    ax[1].set_xticks(x, cfgs)
-    ax[1].set(title="Cold start: carga + distribución RPC hasta /health", ylabel="s")
-    ax[1].legend(fontsize=7)
+    # F6: cold vs. warm. Izq.: TTFT del primer request tras reiniciar vs. mediana warm (sobre la diagonal = sin diferencia).
+    #     Der.: cold start de C5 calculado (disco NVMe + distribución RPC) vs. medido.
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.1), gridspec_kw={"width_ratios": [1, 1.25]})
+    for r in rows:
+        if r["config"] == "C6" or r["ttft_cold_s"] is None:
+            continue
+        ax[0].scatter(r["ttft_s"], r["ttft_cold_s"], color=COL[r["escenario"]], s=30, zorder=3)
+    lim = (5, 8)
+    ax[0].plot(lim, lim, "k--", lw=0.8)
+    ax[0].text(7.0, 7.25, "cold = warm", rotation=35, fontsize=7)
+    ax[0].scatter([], [], color=COL["A"], label="red A")
+    ax[0].scatter([], [], color=COL["B"], label="red B")
+    ax[0].legend(fontsize=7, loc="upper left")
+    ax[0].set(xlim=lim, ylim=lim, xlabel="TTFT warm (s, mediana)", ylabel="TTFT 1.er request tras reinicio (s)",
+              title="El TTFT es cómputo, no carga")
+    red = red_summary()
+    buf = parse_buffers("C5-A")
+    shard = sum(v.get("pesos", 0) for n, v in buf.items() if n != "master") * 2**20
+    disco = 3_616_088_480 / 3.5e9
+    barras = []
+    for sc in "AB":
+        bw = red[sc]["iperf"]["recibido_Mbps"] * 1e6 / 8
+        barras.append((f"Red {sc}\ncalculado", disco, shard / bw, None))
+        barras.append((f"Red {sc}\nmedido", None, None, R[("C5", sc)]["t_carga_s"]))
+    for i, (nm, d, n, m) in enumerate(barras):
+        if m is None:
+            ax[1].bar(i, d, color="#718096", label="lectura del disco (NVMe)" if i == 0 else None)
+            ax[1].bar(i, n, bottom=d, color="#90cdf4", label="envío de pesos a los workers" if i == 0 else None)
+            ax[1].text(i, d + n, f"{d+n:.0f} s", ha="center", va="bottom", fontsize=7)
+        else:
+            ax[1].bar(i, m, color="#2c5282", label="medido (hasta /health)" if i == 1 else None)
+            ax[1].text(i, m, f"{m:.0f} s", ha="center", va="bottom", fontsize=7)
+    ax[1].set_xticks(range(len(barras)), [b[0] for b in barras], fontsize=7)
+    ax[1].set(ylabel="s", title="Cold start de C5: calculado vs. medido")
+    ax[1].legend(fontsize=6.8, loc="upper left")
     save(fig, "f6_cold_warm.png")
 
 
@@ -671,43 +701,61 @@ def build_xlsx(rows, red):
 
 
 def cost_figures(res, t_cl, t_gpu):
-    vols = np.logspace(np.log10(5e6), np.log10(5e9), 200)
-    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    vols = np.logspace(np.log10(5e6), np.log10(5e9), 300)
+    fig, ax = plt.subplots(figsize=(6.6, 3.9))
     capc, capg = res["capacidad_cluster"], res["gpu"]["tps"] * 3600 * H_DIA * DIAS
-    for t_, cap_, col, nm in ((t_cl, capc, "#2b6cb0", f"A. Clúster ({res['ref']['config']}, medido)"),
+    for t_, cap_, col, nm in ((t_cl, capc, "#2b6cb0", f"A. Clúster {res['ref']['config']} (medido)"),
                               (t_gpu, capg, "#38a169", "B. Servidor RTX 4090 (estimado)")):
         v1, v2 = vols[vols <= cap_], vols[vols >= cap_]
         ax.plot(v1 / 1e6, t_ / (3 * v1 / 1e6), color=col, lw=2, label=nm)
         ax.plot(v2 / 1e6, t_ / (3 * v2 / 1e6), color=col, lw=1, ls=":")
+        ax.plot([cap_ / 1e6], [t_ / (3 * cap_ / 1e6)], "o", color=col, ms=5)
     for a, col in zip(res["apis"], ["#c05621", "#805ad5", "#d53f8c"]):
-        ax.plot(vols / 1e6, INTERNET_MES * 12 / (vols / 1e6) + a["cop_1m"], color=col, lw=1.2, ls="--", label=f"C. API {a['nombre']}")
-    cap = res["capacidad_cluster"]
-    ax.axvline(cap / 1e6, color="#2b6cb0", ls=":", lw=1)
-    ax.text(cap / 1e6, 2e3, " capacidad máx.\n clúster (100 %)", color="#2b6cb0", fontsize=7)
-    ax.text(5e3, 3e5, "punteado = más allá de la\ncapacidad (inalcanzable)", fontsize=6.5, ha="right")
+        ax.plot(vols / 1e6, INTERNET_MES * 12 / (vols / 1e6) + a["cop_1m"], color=col, lw=1.2, ls="--",
+                label=f"C. API {a['nombre']}")
+    a0 = res["apis"][0]
+    be = a0["break_even_tok_anio"]
+    ax.plot([be / 1e6], [t_cl / (3 * be / 1e6)], "x", color="k", ms=7, mew=1.5)
+    ax.annotate(f"break-even vs. DeepSeek:\n{be/1e6:,.0f} M tok/año (inalcanzable)".replace(",", " "),
+                (be / 1e6, t_cl / (3 * be / 1e6)), xytext=(-125, -40), textcoords="offset points", fontsize=7,
+                arrowprops=dict(arrowstyle="->", lw=0.7))
+    ax.annotate(f"capacidad máx.\nclúster: {capc/1e6:.1f} M", (capc / 1e6, t_cl / (3 * capc / 1e6)), xytext=(8, 14),
+                textcoords="offset points", fontsize=7, color="#2b6cb0")
     ax.axvline(DEMANDA / 1e6, color="k", ls=":", lw=1)
-    ax.text(DEMANDA / 1e6, 2e5, " demanda\n 37,5 M", fontsize=7)
+    ax.text(DEMANDA / 1e6, 1.6e6, " demanda real 37,5 M", fontsize=7, va="top")
+    ax.plot([], [], color="gray", ls=":", label="más allá de la capacidad (inalcanzable)")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set(xlabel="tokens/año (millones)", ylabel="COP por 1M tokens", title="Break-even: costo por 1M tokens vs. volumen anual")
-    ax.legend(fontsize=7)
+    ax.set(xlabel="tokens generados por año (millones)", ylabel="COP por 1M tokens",
+           title="Break-even: el clúster solo empata con la API en volúmenes que no alcanza")
+    ax.legend(fontsize=6.6, loc="lower left")
     save(fig, "f7_break_even.png")
 
-    fig, ax = plt.subplots(figsize=(6.5, 2.8))
-    sens = res["sensibilidad"][:3]
+    # Tornado: cuánto se mueve el COP/1M del clúster (base 50 % de utilización) al variar cada supuesto
+    fig, ax = plt.subplots(figsize=(6.6, 2.4))
+    sens = sorted(res["sensibilidad"][:3], key=lambda s: abs(s[6] - s[4]))
     base = sens[0][5]
+    fmtv = {"Energía (COP/kWh)": lambda v: f"{v:.0f} COP/kWh", "Utilización": lambda v: f"{v*100:.0f} %",
+            "Throughput (± 30 %)": lambda v: f"{v:.1f} tok/s"}
     for i, s in enumerate(sens):
-        lo, hi = s[4] - base, s[6] - base
-        ax.barh(i, hi, left=base, color="#c05621")
-        ax.barh(i, lo, left=base, color="#2b6cb0")
-        ax.text(max(s[4], s[6]), i, f"  {s[1]} / {s[3]}", va="center", fontsize=7)
-    ax.axvline(base, color="k", lw=0.8)
-    ax.barh([], [], color="#2b6cb0", label="valor bajo de la variable")
-    ax.barh([], [], color="#c05621", label="valor alto de la variable")
+        ends = [(s[4], s[1]), (s[6], s[3])]
+        lo, hi = min(ends), max(ends)
+        ax.barh(i, base - lo[0], left=lo[0], color="#38a169", height=0.55)
+        ax.barh(i, hi[0] - base, left=base, color="#c53030", height=0.55)
+        f = fmtv[s[0]]
+        ax.text(lo[0], i, f"{f(lo[1])}  {lo[0]/1000:.0f} k ", ha="right", va="center", fontsize=7)
+        ax.text(hi[0], i, f" {hi[0]/1000:.0f} k  {f(hi[1])}", ha="left", va="center", fontsize=7)
+    ax.axvline(base, color="k", lw=0.9)
+    ax.text(base, len(sens) - 0.45, f"base {base/1000:.0f} k COP/1M", ha="center", fontsize=7)
+    ax.barh([0], [0], color="#38a169", label="abarata")
+    ax.barh([0], [0], color="#c53030", label="encarece")
     ax.legend(fontsize=7, loc="lower right")
-    ax.set_yticks(range(len(sens)), [s[0] for s in sens])
-    ax.set(xlabel="COP por 1M tokens (clúster, base: 50 % de utilización)", title="Sensibilidad (tornado)")
+    ax.set_yticks(range(len(sens)), [s[0].replace(" (± 30 %)", " ±30 %") for s in sens])
+    ax.set_xlim(20000, 380000)
+    ax.set_ylim(-0.6, len(sens) - 0.2)
+    ax.set(xlabel="COP por 1M tokens del clúster", title="Sensibilidad: la utilización domina el costo por token")
     save(fig, "f8_tornado.png")
+
 
 
 if __name__ == "__main__":

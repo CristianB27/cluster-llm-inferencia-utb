@@ -6,7 +6,7 @@ Un master (`llama-server`) y tres workers (`rpc-server`) en contenedores Docker 
 
 | Entregable | Ubicación |
 |---|---|
-| Informe | [`informe/informe.pdf`](informe/informe.pdf), 10 págs. (fuente HTML en `informe/informe.html`, impreso con Chrome headless) |
+| Informe | [`informe/informe.pdf`](informe/informe.pdf), 8 págs. (fuente HTML en `informe/informe.html`, impreso con Chrome headless) |
 | Pre-lab | [`prelab.md`](prelab.md) |
 | Código | [`codigo/`](codigo/): `docker-compose.yml`, `Dockerfile`, `tc.sh`, `collect.py`, `config.json`, `run_bench.py`, `analisis.py`, `membench.c`, `prompt.txt` |
 | Logs crudos | [`logs/`](logs/): `metricas.jsonl` (hash encadenado), `raw/` (llama-server, rpc-server, docker inspect/stats/ps), `tc/`, `red/` (ping, iperf3, tc -s), `oom/`, `baseline/`, `prelab/`, `exploracion/` |
